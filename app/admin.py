@@ -511,6 +511,8 @@ def purge_demo():
     """Supprime les données provisoires (produits/catégories de démonstration) et quitte le mode démo."""
     for row in q("SELECT pi.path FROM product_images pi JOIN products p ON p.id = pi.product_id WHERE p.placeholder = 1"):
         delete_image(row["path"])
+    for row in q("SELECT image FROM categories WHERE placeholder = 1 AND image != ''"):
+        delete_image(row["image"])
     execute("DELETE FROM products WHERE placeholder = 1")
     execute("DELETE FROM categories WHERE placeholder = 1")
     execute("DELETE FROM orders WHERE is_test = 1")

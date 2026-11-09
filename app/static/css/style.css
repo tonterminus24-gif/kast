@@ -520,3 +520,5 @@ h1,h2{font-variation-settings:"opsz" 144}
 .card__stock{color:#6FCF97}.card__stock.is-low{color:#E8B04A}.card__stock.is-out{color:#FF8A75}
 .promo .card__stock{color:var(--on-ink)}
 .flash--error,.field-error,.link-danger{color:#FF8A75}
+.hero__bento{grid-template-columns:1.8fr 1fr;aspect-ratio:1/.98}
+.hero__b1 img{object-position:50% 30%}

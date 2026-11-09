@@ -4,10 +4,29 @@ Rien ici ne décrit la vraie offre de R&S BOUTIQUES : noms et prix sont fictifs,
 marqués `placeholder = 1`, et supprimables en un clic depuis
 Administration > Paramètres > « Supprimer les données provisoires ».
 """
-from .db import get_db, now_iso
+import os
+
+from werkzeug.datastructures import FileStorage
+
+from .db import get_db, get_settings, now_iso, set_setting
+from .security import save_image
+
+IMG_DIR = os.path.join(os.path.dirname(__file__), "seed_images")
+
+# Photos fournies par la boutique (captures de son Instagram), nettoyées et recadrées en 4:5.
+# Produit de démo n -> photo (les produits restent provisoires : noms et prix fictifs).
+PRODUCT_PHOTOS = ["beige", "vert", "mauve", "leopard", "lilas", "rouge", "rouille", "jaune"]
+INSTAGRAM = [  # (photo, légende) — légendes purement descriptives
+    ("rose", "Campagne R-STORE ROSE"),
+    ("ouverts", "Les boutiques R-STORE sont ouvertes du lundi au samedi, de 10h à 20h"),
+    ("sacs", "Les sacs R-STORE"),
+    ("groupe", "Tenues R-STORE"),
+    ("tissu", "Tissu et ciseaux : l'atelier"),
+    ("couture", "À la machine : la couture"),
+]
 
 
-def seed_demo(force=False):
+def seed_demo(force=False, with_media=False):
     db = get_db()
     if not force and db.execute("SELECT 1 FROM products LIMIT 1").fetchone():
         return False
@@ -42,4 +61,44 @@ def seed_demo(force=False):
     db.execute("INSERT INTO delivery_zones(name, fee, position) VALUES ('Abidjan', NULL, 0)")
     db.execute("INSERT INTO delivery_zones(name, fee, position) VALUES ('Hors Abidjan', NULL, 1)")
     db.commit()
+    if with_media:
+        seed_media()
     return True
+
+
+def _upload(name):
+    """Ré-encode une photo du dossier seed_images via save_image (validation + WebP)."""
+    path = os.path.join(IMG_DIR, f"{name}.jpg")
+    if not os.path.exists(path):
+        return None
+    with open(path, "rb") as fh:
+        return save_image(FileStorage(stream=fh, filename=f"{name}.jpg"))
+
+
+def seed_media():
+    """Ajoute les photos fournies par la boutique, sans jamais écraser l'existant (idempotent)."""
+    db = get_db()
+    # photos des produits de démonstration qui n'en ont pas
+    rows = db.execute("SELECT p.id, p.name FROM products p WHERE p.placeholder = 1 AND NOT EXISTS "
+                      "(SELECT 1 FROM product_images WHERE product_id = p.id) ORDER BY p.id").fetchall()
+    for r in rows:
+        try:
+            n = int(r["name"].rsplit(" ", 1)[1]) - 1
+        except (ValueError, IndexError):
+            continue
+        if 0 <= n < len(PRODUCT_PHOTOS):
+            path = _upload(PRODUCT_PHOTOS[n])
+            if path:
+                db.execute("INSERT INTO product_images(product_id, path, position) VALUES (?,?,0)", (r["id"], path))
+    s = get_settings()
+    if not s.get("hero_image"):
+        path = _upload("sacs")
+        if path:
+            set_setting("hero_image", path)
+    if not db.execute("SELECT 1 FROM instagram_posts LIMIT 1").fetchone():
+        for i, (photo, caption) in enumerate(INSTAGRAM):
+            path = _upload(photo)
+            if path:
+                db.execute("INSERT INTO instagram_posts(image, url, caption, position) VALUES (?,?,?,?)",
+                           (path, "", caption, i))
+    db.commit()

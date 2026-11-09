@@ -122,8 +122,8 @@ DEFAULT_SETTINGS = {
     "whatsapp_number": "",
     "phone": "",
     "email": "",
-    "address": "",
-    "city": "Côte d'Ivoire",
+    "address": "Angré · Yopougon · Koumassi · Bingerville",
+    "city": "Abidjan, Côte d'Ivoire",
     "instagram_url": "https://www.instagram.com/rsboutiques_officiel/",
     "instagram_handle": "@rsboutiques_officiel",
     "facebook_url": "",
@@ -133,7 +133,8 @@ DEFAULT_SETTINGS = {
                  "Une question ? Écrivez-nous directement sur WhatsApp.",
     "hero_image": "",
     "about_text": "R&S Boutiques est une boutique ivoirienne présente sur Instagram. "
-                  "Retrouvez ici l'ensemble de nos produits et commandez simplement.",
+                  "Retrouvez ici l'ensemble de nos produits et commandez simplement. "
+                  "Nos boutiques (Angré, Yopougon, Koumassi, Bingerville) sont ouvertes du lundi au samedi, de 10h à 20h.",
     "promo_headline": "Nos offres du moment",
     "color_primary": "#F2EBDD",
     "color_accent": "#C9B27C",

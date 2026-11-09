@@ -35,7 +35,7 @@ def main():
         if args.command == "init":
             print("Base initialisée :", app.config["DATABASE"])
         elif args.command == "seed-demo":
-            print("Données provisoires ajoutées." if seed_demo() else "Des produits existent déjà : rien n'a été ajouté.")
+            print("Données provisoires ajoutées." if seed_demo(with_media=True) else "Des produits existent déjà : rien n'a été ajouté.")
         elif args.command == "create-admin":
             email = (args.email or input("E-mail administrateur : ")).strip().lower()
             if not EMAIL_RE.match(email):
