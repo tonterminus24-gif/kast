@@ -42,7 +42,7 @@ def _link_uploads(app, data_dir):
 
 def _bootstrap(app):
     """Premier démarrage sans terminal : compte admin (ADMIN_EMAIL/ADMIN_PASSWORD) et démo (SEED_DEMO=1)."""
-    from .db import get_db, now_iso
+    from .db import get_db, get_settings, now_iso
     from .seed import seed_demo, seed_media
     email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
     password = os.environ.get("ADMIN_PASSWORD", "")
@@ -58,7 +58,10 @@ def _bootstrap(app):
                 app.logger.error("ADMIN_EMAIL invalide ou ADMIN_PASSWORD < 10 caractères : compte non créé.")
         if os.environ.get("SEED_DEMO") == "1":
             seed_demo()
-            seed_media()  # complète une démo déjà créée sans photos
+        # Tant que le mode démonstration est actif, complète les produits provisoires sans photo
+        # (idempotent : n'écrase rien ; désactivé après « Supprimer les données provisoires »).
+        if get_settings().get("demo_mode") == "1":
+            seed_media()
 
 
 def create_app(test_config=None):
