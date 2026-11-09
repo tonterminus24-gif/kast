@@ -40,7 +40,7 @@ python manage.py create-admin --email vous@exemple.com --generate   # affiche un
 python manage.py run                      # http://127.0.0.1:5000  — admin : /admin
 ```
 
-Tests : `pip install pytest && python -m pytest tests -q` (51 tests).
+Tests : `pip install pytest && python -m pytest tests -q` (52 tests).
 
 ## Utilisation de l'administration (`/admin`)
 
@@ -84,6 +84,31 @@ officielle du prestataire (clés dans des variables d'environnement, vérificati
 Limitation connue : SQLite suffit largement pour une boutique de cette taille (une seule instance).
 Au-delà (plusieurs serveurs), migrer vers PostgreSQL ; les requêtes sont centralisées dans `db.py`,
 `services.py`, `shop.py` et `admin.py`.
+
+## Déploiement sur Railway (pas à pas)
+
+1. Sur railway.com : **New Project → Deploy from GitHub repo** → choisissez `RSTORE` (autorisez GitHub si demandé).
+2. Dans le service : **Settings → Volumes → Add Volume**, point de montage **`/data`**.
+   *Sans volume, la base et les photos sont perdues à chaque redéploiement.*
+3. **Variables** du service :
+
+| Variable | Valeur |
+|---|---|
+| `DATA_DIR` | `/data` |
+| `SECRET_KEY` | longue valeur aléatoire (`python -c "import secrets;print(secrets.token_hex(32))"`) |
+| `FORCE_HTTPS` | `1` |
+| `TRUST_PROXY` | `1` |
+| `ADMIN_EMAIL` | votre e-mail administrateur |
+| `ADMIN_PASSWORD` | mot de passe de 10 caractères minimum (**supprimez cette variable après le premier démarrage**) |
+| `SEED_DEMO` | `1` pour une prévisualisation avec données provisoires (retirez-la ensuite) |
+| `SITE_URL` | l'adresse publique, ex. `https://rstore.up.railway.app` |
+
+4. **Settings → Networking → Generate Domain** pour obtenir l'adresse publique, puis mettez-la dans `SITE_URL`.
+5. Ouvrez `/admin`, connectez-vous, renseignez WhatsApp, produits, logo, etc.
+6. Le démarrage (`railway.json` / `Procfile`) lance `gunicorn` avec **1 worker** (SQLite + limitation de débit en mémoire).
+
+Au premier démarrage, la base est créée sur `/data`, le compte administrateur est créé depuis
+`ADMIN_EMAIL` / `ADMIN_PASSWORD` s'il n'en existe pas encore, et les photos téléversées sont stockées dans `/data/uploads`.
 
 ## Sécurité mise en place
 

@@ -509,3 +509,46 @@ def test_inactive_product_hidden(app, cl):
     assert cl.get("/produit/produit-exemple-3").status_code == 404
     assert cl.add(pid(app, "produit-exemple-3")).status_code == 400
     assert "produit-exemple-3" not in cl.get("/sitemap.xml").data.decode()
+
+
+# ------------------------------------------------- Hébergement (volume, amorçage)
+
+def test_bootstrap_and_persistent_volume(tmp_path, monkeypatch):
+    data = tmp_path / "data"
+    monkeypatch.setenv("DATA_DIR", str(data))
+    monkeypatch.setenv("ADMIN_EMAIL", "Patron@Exemple.com")
+    monkeypatch.setenv("ADMIN_PASSWORD", "un-mot-de-passe-solide")
+    monkeypatch.setenv("SEED_DEMO", "1")
+    monkeypatch.setenv("TRUST_PROXY", "1")
+    import app as appmod
+    static = tmp_path / "static"
+    static.mkdir()
+    (static / "uploads").mkdir()
+    (static / "uploads" / ".gitkeep").write_text("")
+    a = appmod.create_app()
+    # base, clé secrète et photos sur le volume persistant
+    assert a.config["DATABASE"] == str(data / "rs_boutiques.sqlite3") and (data / "secret_key").exists()
+    link = os.path.join(a.static_folder, "uploads")
+    try:
+        assert os.path.realpath(link) == os.path.realpath(data / "uploads")
+        with a.app_context():
+            db = get_db()
+            assert db.execute("SELECT email FROM admins").fetchone()[0] == "patron@exemple.com"
+            assert db.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 8
+        # un redémarrage ne recrée ni l'admin ni la démo
+        appmod.create_app()
+        with a.app_context():
+            assert get_db().execute("SELECT COUNT(*) FROM admins").fetchone()[0] == 1
+        c = a.test_client()
+        assert c.get("/").status_code == 200
+        # connexion avec le compte créé à l'amorçage
+        c.get("/contact")
+        with c.session_transaction() as s:
+            tok = s["_csrf"]
+        r = c.post("/admin/connexion", data={"email": "patron@exemple.com", "password": "un-mot-de-passe-solide", "_csrf": tok})
+        assert r.status_code == 302
+    finally:  # restaure le dossier du dépôt (le test a remplacé uploads par un lien)
+        if os.path.islink(link):
+            os.remove(link)
+            os.makedirs(link)
+            open(os.path.join(link, ".gitkeep"), "w").close()
