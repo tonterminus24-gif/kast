@@ -393,10 +393,10 @@ def placeholder(label):
     s = get_settings()
     label = html.escape(re.sub(r"[^\w \-'’&.]", "", label)[:40])
     h = int(hashlib.md5(label.encode()).hexdigest()[:2], 16) / 255
-    a, b = s["color_primary"], s["color_accent"]
+    a, b = s["color_bg"], s["color_accent"]
     angle = int(h * 90) + 20
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="{label}">
-<defs><linearGradient id="g" gradientTransform="rotate({angle})"><stop offset="0" stop-color="{b}" stop-opacity=".95"/>
+<defs><linearGradient id="g" gradientTransform="rotate({angle})"><stop offset="0" stop-color="{b}" stop-opacity=".55"/>
 <stop offset="1" stop-color="{a}"/></linearGradient>
 <radialGradient id="r" cx=".3" cy=".2" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
 <rect width="800" height="1000" fill="url(#g)"/><rect width="800" height="1000" fill="url(#r)"/>

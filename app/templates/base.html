@@ -7,7 +7,7 @@
 <meta name="description" content="{% block meta_desc %}{{ site.seo_description }}{% endblock %}">
 {% if noindex %}<meta name="robots" content="noindex, follow">{% endif %}
 <link rel="canonical" href="{{ base_url }}{{ request.path }}">
-<meta name="theme-color" content="{{ site.color_primary }}">
+<meta name="theme-color" content="{{ site.color_bg }}">
 <meta property="og:site_name" content="{{ site.site_name }}">
 <meta property="og:type" content="{% block og_type %}website{% endblock %}">
 <meta property="og:title" content="{{ self.title() | striptags | trim }}">
@@ -17,10 +17,10 @@
 <meta property="og:locale" content="fr_CI">
 <meta name="twitter:card" content="summary_large_image">
 <script src="{{ static_v('js/boot.js') }}"></script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317130f'/%3E%3Ctext x='16' y='21' font-size='14' text-anchor='middle' fill='%23fff' font-family='Georgia'%3ER%26S%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e0d0c'/%3E%3Ctext x='16' y='21' font-size='14' text-anchor='middle' fill='%23c9b27c' font-family='Georgia'%3ER%26S%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&family=Manrope:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="{{ static_v('css/style.css') }}">
 <style>:root{--ink:{{ site.color_primary }};--accent:{{ site.color_accent }};--bg:{{ site.color_bg }}}</style>
 {% if ld %}<script type="application/ld+json">{{ ld | tojson }}</script>{% endif %}

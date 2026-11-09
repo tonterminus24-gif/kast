@@ -135,9 +135,9 @@ DEFAULT_SETTINGS = {
     "about_text": "R&S Boutiques est une boutique ivoirienne présente sur Instagram. "
                   "Retrouvez ici l'ensemble de nos produits et commandez simplement.",
     "promo_headline": "Nos offres du moment",
-    "color_primary": "#111111",
-    "color_accent": "#FF4F1F",
-    "color_bg": "#F3F2EE",
+    "color_primary": "#F2EBDD",
+    "color_accent": "#C9B27C",
+    "color_bg": "#0E0D0C",
     "currency": "FCFA",
     "demo_mode": "1",
     "free_delivery_threshold": "0",
@@ -242,9 +242,10 @@ def init_db(app):
         )
     # Migration : anciennes couleurs par défaut -> nouvelle direction artistique
     # (une couleur choisie par la boutique n'est jamais touchée).
-    for key, old, new in (("color_primary", "#17130F", "#111111"),
-                          ("color_accent", "#B08D57", "#FF4F1F"),
-                          ("color_bg", "#F8F4EC", "#F3F2EE")):
-        conn.execute("UPDATE settings SET value = ? WHERE key = ? AND value = ?", (new, key, old))
+    for key, olds, new in (("color_primary", ("#17130F", "#111111"), "#F2EBDD"),
+                           ("color_accent", ("#B08D57", "#FF4F1F"), "#C9B27C"),
+                           ("color_bg", ("#F8F4EC", "#F3F2EE"), "#0E0D0C")):
+        for old in olds:
+            conn.execute("UPDATE settings SET value = ? WHERE key = ? AND value = ?", (new, key, old))
     conn.commit()
     conn.close()
