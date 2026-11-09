@@ -23,6 +23,7 @@ PRODUCT_SELECT = """
 SELECT p.*,
   c.name AS category_name, c.slug AS category_slug,
   (SELECT path FROM product_images WHERE product_id = p.id ORDER BY position, id LIMIT 1) AS image,
+  (SELECT path FROM product_images WHERE product_id = p.id ORDER BY position, id LIMIT 1 OFFSET 1) AS image2,
   CASE WHEN p.promo_price IS NOT NULL AND p.promo_price > 0 AND p.promo_price < p.price
        THEN p.promo_price ELSE p.price END AS eff_price,
   CASE WHEN p.promo_price IS NOT NULL AND p.promo_price > 0 AND p.promo_price < p.price

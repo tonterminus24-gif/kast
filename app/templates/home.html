@@ -5,12 +5,12 @@
 {% block content %}
 <section class="hero">
   <div class="hero__text">
-    <p class="eyebrow" data-hero-item>{{ site.tagline }}</p>
+    <p class="kicker" data-hero-item>{{ site.tagline }}</p>
     <h1 data-hero-item>{{ site.hero_title }}</h1>
     <p class="hero__lead" data-hero-item>{{ site.hero_text }}</p>
     <div class="hero__cta" data-hero-item>
       <a class="btn" href="{{ url_for('shop.shop') }}"><span>Découvrir la boutique</span>{{ icon('arrow', 18) }}</a>
-      <a class="btn btn--ghost" href="{{ url_for('shop.news') }}"><span>Découvrir nos produits</span></a>
+      <a class="btn btn--ghost" href="{{ url_for('shop.news') }}"><span>Nouveautés</span></a>
     </div>
     <ul class="hero__points" data-hero-item>
       <li>{{ icon('shield', 20) }}<span>Commande simple et sécurisée</span></li>
@@ -19,10 +19,24 @@
     </ul>
   </div>
   <div class="hero__visual" data-hero-visual>
-    <div class="hero__frame"><img src="{{ img(site.hero_image, site.site_name) }}" alt="{{ site.site_name }}" fetchpriority="high" width="800" height="1000"></div>
-    <div class="hero__tag"><span>{{ site.instagram_handle }}</span><small>Suivez nos nouveautés</small></div>
+    <div class="sticker" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><defs><path id="circ" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#circ">{{ site.instagram_handle or 'R&S Boutiques' }} · nouveautés ·</textPath></text></svg>
+      {{ icon('instagram', 26) }}
+    </div>
+    <div class="hero__bento">
+      <div class="hero__b1"><img src="{{ img(site.hero_image, site.site_name) }}" alt="{{ site.site_name }}" fetchpriority="high" width="800" height="1000"></div>
+      {% for p in (popular or [])[:2] %}
+      <a href="{{ url_for('shop.product', slug=p.slug) }}" aria-label="{{ p.name }}"><img src="{{ img(p.image, p.name, thumb=True) }}" alt="" loading="lazy" width="400" height="400"><span class="hero__cap">{{ p.eff_price | money }}</span></a>
+      {% else %}
+      <div></div><div></div>
+      {% endfor %}
+    </div>
   </div>
 </section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee__track">
+  {% for _ in range(2) %}{% for w in ['Nouveautés', 'Sélection du moment', 'Commande par WhatsApp', 'Livraison à Abidjan', 'Paiement à la livraison'] %}<span>{{ w }}</span>{% endfor %}{% endfor %}
+</div></div>
 
 {% if banners %}
 <section class="section section--tight" aria-label="Offres">
@@ -39,12 +53,12 @@
 
 {% if categories %}
 <section class="section" id="categories">
-  <header class="section__head" data-reveal><p class="eyebrow">Explorer</p><h2>Nos catégories</h2></header>
-  <div class="cats">
+  <header class="section__head" data-reveal><p class="kicker">Explorer</p><h2>Nos catégories</h2></header>
+  <div class="rail{{ ' rail--many' if categories|length > 3 }}">
     {% for c in categories %}
     <a class="cat" href="{{ url_for('shop.category', slug=c.slug) }}" data-reveal>
       <img src="{{ img(c.cover, c.name, thumb=True) }}" alt="" loading="lazy" decoding="async" width="640" height="800">
-      <span class="cat__label"><strong>{{ c.name }}</strong><small>{{ c.n }} produit{{ 's' if c.n > 1 }}</small></span>
+      <span class="cat__num">{{ '%02d' % loop.index }}</span><span class="cat__label"><strong>{{ c.name }}</strong><small>{{ c.n }} produit{{ 's' if c.n > 1 }}</small></span>
     </a>
     {% endfor %}
   </div>
@@ -53,15 +67,15 @@
 
 <section class="section">
   <header class="section__head section__head--row" data-reveal>
-    <div><p class="eyebrow">Sélection</p><h2>Produits populaires</h2></div>
+    <div><p class="kicker">Sélection</p><h2>Produits populaires</h2></div>
     <a class="link-arrow" href="{{ url_for('shop.shop') }}">Tout voir {{ icon('arrow', 16) }}</a>
   </header>
-  <div class="grid">{% with products=popular %}{% include '_cards.html' %}{% endwith %}</div>
+  <div class="grid grid--bento">{% with products=popular, lead_first=true %}{% include '_cards.html' %}{% endwith %}</div>
 </section>
 
 <section class="section section--tint">
   <header class="section__head section__head--row" data-reveal>
-    <div><p class="eyebrow">Derniers arrivages</p><h2>Nouveautés</h2></div>
+    <div><p class="kicker">Derniers arrivages</p><h2>Nouveautés</h2></div>
     <a class="link-arrow" href="{{ url_for('shop.news') }}">Toutes les nouveautés {{ icon('arrow', 16) }}</a>
   </header>
   <div class="grid">{% with products=newest %}{% include '_cards.html' %}{% endwith %}</div>
@@ -79,7 +93,7 @@
 
 <section class="section insta" id="instagram">
   <header class="section__head section__head--row" data-reveal>
-    <div><p class="eyebrow">Instagram</p><h2>{{ site.instagram_handle or 'Suivez-nous' }}</h2></div>
+    <div><p class="kicker">Instagram</p><h2>{{ site.instagram_handle or 'Suivez-nous' }}</h2></div>
     {% if site.instagram_url %}<a class="btn btn--ghost" href="{{ site.instagram_url }}" target="_blank" rel="noopener">{{ icon('instagram', 18) }}<span>Suivre sur Instagram</span></a>{% endif %}
   </header>
   {% if posts %}

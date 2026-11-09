@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317130f'/%3E%3Ctext x='16' y='21' font-size='14' text-anchor='middle' fill='%23fff' font-family='Georgia'%3ER%26S%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="{{ static_v('css/style.css') }}">
 <style>:root{--ink:{{ site.color_primary }};--accent:{{ site.color_accent }};--bg:{{ site.color_bg }}}</style>
 {% if ld %}<script type="application/ld+json">{{ ld | tojson }}</script>{% endif %}
@@ -36,7 +36,6 @@
 
 <header class="header" id="header">
   <div class="header__inner">
-    <button class="icon-btn header__burger" type="button" data-menu-open aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">{{ icon('menu') }}</button>
     <a class="brand" href="{{ url_for('shop.home') }}" aria-label="{{ site.site_name }} — accueil">
       {% if site.logo %}<img src="{{ img(site.logo, site.site_name, thumb=True) }}" alt="{{ site.site_name }}" height="40">
       {% else %}<span class="brand__mark">R&amp;S</span><span class="brand__name">BOUTIQUES</span>{% endif %}
@@ -111,6 +110,7 @@
       {% if site.instagram_url %}<li>{{ icon('instagram', 18) }}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener">{{ site.instagram_handle }}</a></li>{% endif %}
       <li>{{ icon('chat', 18) }}<a href="{{ url_for('shop.contact') }}">Nous écrire</a></li></ul></div>
   </div>
+  <p class="footer__word" aria-hidden="true">R&amp;S</p>
   <div class="footer__bottom"><span>© {{ now_year }} {{ site.site_name }}. Tous droits réservés.</span><span>{{ site.city }}</span></div>
 </footer>
 
@@ -131,6 +131,13 @@
     <ul class="search-results" id="search-results" aria-live="polite"></ul>
   </div>
 </div>
+
+<nav class="tabbar" aria-label="Navigation mobile">
+  <a href="{{ url_for('shop.home') }}" {% if request.endpoint == 'shop.home' %}aria-current="page"{% endif %}>{{ icon('home', 22) }}<span>Accueil</span></a>
+  <a href="{{ url_for('shop.shop') }}" {% if request.endpoint in ('shop.shop','shop.product','shop.news','shop.promotions') %}aria-current="page"{% endif %}>{{ icon('grid', 22) }}<span>Boutique</span></a>
+  <a href="{{ url_for('shop.categories') }}" {% if request.endpoint in ('shop.categories','shop.category') %}aria-current="page"{% endif %}>{{ icon('tag', 22) }}<span>Univers</span></a>
+  <button type="button" data-menu-open aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">{{ icon('menu', 22) }}<span>Menu</span></button>
+</nav>
 
 <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
 

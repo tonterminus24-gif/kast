@@ -135,9 +135,9 @@ DEFAULT_SETTINGS = {
     "about_text": "R&S Boutiques est une boutique ivoirienne présente sur Instagram. "
                   "Retrouvez ici l'ensemble de nos produits et commandez simplement.",
     "promo_headline": "Nos offres du moment",
-    "color_primary": "#17130F",
-    "color_accent": "#B08D57",
-    "color_bg": "#F8F4EC",
+    "color_primary": "#111111",
+    "color_accent": "#FF4F1F",
+    "color_bg": "#F3F2EE",
     "currency": "FCFA",
     "demo_mode": "1",
     "free_delivery_threshold": "0",
@@ -240,5 +240,11 @@ def init_db(app):
             "INSERT OR IGNORE INTO pages(slug, title, body, updated_at) VALUES(?,?,?,?)",
             (slug, title, body, now_iso()),
         )
+    # Migration : anciennes couleurs par défaut -> nouvelle direction artistique
+    # (une couleur choisie par la boutique n'est jamais touchée).
+    for key, old, new in (("color_primary", "#17130F", "#111111"),
+                          ("color_accent", "#B08D57", "#FF4F1F"),
+                          ("color_bg", "#F8F4EC", "#F3F2EE")):
+        conn.execute("UPDATE settings SET value = ? WHERE key = ? AND value = ?", (new, key, old))
     conn.commit()
     conn.close()
