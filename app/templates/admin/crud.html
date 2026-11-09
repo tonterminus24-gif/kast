@@ -1,0 +1,45 @@
+{% extends 'admin/base.html' %}
+{% block heading %}{{ spec.title }}{% endblock %}
+{% macro field(f, row=None) %}
+  {% set val = row[f.name] if row else (f.get('default', '') if f.kind in ('int', 'bool') else '') %}
+  {% if f.kind == 'bool' %}<label class="check"><input type="checkbox" name="{{ f.name }}" {{ 'checked' if val }}> {{ f.label }}</label>
+  {% elif f.kind == 'textarea' %}<label>{{ f.label }}<textarea name="{{ f.name }}" rows="2" maxlength="1000">{{ val }}</textarea></label>
+  {% elif f.kind == 'select' %}<label>{{ f.label }}<select name="{{ f.name }}">{% for k, l in f.choices %}<option value="{{ k }}" {{ 'selected' if val == k }}>{{ l }}</option>{% endfor %}</select></label>
+  {% elif f.kind == 'image' %}<label>{{ f.label }}{% if row and val %}<img class="thumb thumb--lg" src="{{ img(val, '', thumb=True) }}" alt="">{% endif %}<input type="file" name="{{ f.name }}" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+    {% if row and val %}<label class="check"><input type="checkbox" name="remove_{{ f.name }}"> Retirer l'image</label>{% endif %}
+  {% elif f.kind in ('int', 'intnull') %}<label>{{ f.label }}<input type="number" name="{{ f.name }}" min="0" value="{{ '' if val is none else val }}" {{ 'required' if f.required }}></label>
+  {% elif f.kind == 'date' %}<label>{{ f.label }}<input type="date" name="{{ f.name }}" value="{{ val }}"></label>
+  {% else %}<label>{{ f.label }}<input name="{{ f.name }}" value="{{ val }}" maxlength="200" {{ 'required' if f.required }}></label>{% endif %}
+  {% if errors.get(f.name) and not row %}<span class="field-error">{{ errors[f.name] }}</span>{% endif %}
+{% endmacro %}
+{% block content %}
+<p class="muted">{{ spec.note }}</p>
+{% if errors.get('_') %}<p class="flash flash--error">{{ errors['_'] }}</p>{% endif %}
+<details class="panel add" {{ 'open' if errors or not rows }}>
+  <summary>+ Ajouter</summary>
+  <form class="card-form" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="grid3">{% for f in spec.fields %}{{ field(f) }}{% endfor %}</div>
+    <button class="btn" type="submit">Ajouter</button>
+  </form>
+</details>
+{% for row in rows %}
+<details class="panel row">
+  <summary>
+    {% set first = spec.fields[0] %}
+    {% if first.kind == 'image' and row[first.name] %}<img class="thumb" src="{{ img(row[first.name], '', thumb=True) }}" alt="">{% endif %}
+    <strong>{{ row['name'] if 'name' in row.keys() else (row['code'] if 'code' in row.keys() else (row['title'] if 'title' in row.keys() else (row['caption'] or row['url'] or 'Publication #' ~ row['id']))) }}</strong>
+    {% if 'active' in row.keys() and not row['active'] %}<span class="pill pill--cancelled">Masqué</span>{% endif %}
+    {% if 'placeholder' in row.keys() and row['placeholder'] %}<span class="pill">Provisoire</span>{% endif %}
+    {% if 'fee' in row.keys() %}<span class="muted">{{ (row['fee']|money) if row['fee'] is not none else 'frais à confirmer' }}</span>{% endif %}
+    {% if 'uses' in row.keys() %}<span class="muted">{{ row['value'] }}{{ '%' if row['kind'] == 'percent' else ' ' ~ site.currency }} · utilisé {{ row['uses'] }}×</span>{% endif %}
+  </summary>
+  <form class="card-form" method="post" action="{{ url_for('admin.crud_update', section=section, rid=row['id']) }}" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="grid3">{% for f in spec.fields %}{{ field(f, row) }}{% endfor %}</div>
+    <div class="form-actions"><button class="btn" type="submit">Enregistrer</button></div>
+  </form>
+  <form method="post" action="{{ url_for('admin.crud_delete', section=section, rid=row['id']) }}" data-confirm="Supprimer cet élément ?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link-danger" type="submit">Supprimer</button></form>
+</details>
+{% else %}<p class="muted">Rien pour le moment.</p>{% endfor %}
+{% endblock %}

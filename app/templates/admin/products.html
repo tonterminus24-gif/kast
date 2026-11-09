@@ -1,0 +1,26 @@
+{% extends 'admin/base.html' %}
+{% block heading %}Produits{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form method="get"><input type="search" name="q" value="{{ term }}" placeholder="Rechercher un produit"><button class="btn btn--ghost" type="submit">Rechercher</button></form>
+  <a class="btn" href="{{ url_for('admin.product_edit') }}">+ Nouveau produit</a>
+</div>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th></th><th>Produit</th><th>Catégorie</th><th class="num">Prix</th><th class="num">Stock</th><th>État</th><th></th></tr></thead>
+  <tbody>
+  {% for p in products %}
+  <tr>
+    <td><img class="thumb" src="{{ img(p.image, p.name, thumb=True) }}" alt="" width="44" height="55"></td>
+    <td><a href="{{ url_for('admin.product_edit', pid=p.id) }}"><strong>{{ p.name }}</strong></a>{% if p.placeholder %} <span class="pill">Provisoire</span>{% endif %}
+      {% if p.featured %}<span class="pill pill--confirmed">Mis en avant</span>{% endif %}</td>
+    <td>{{ p.category_name or '—' }}</td>
+    <td class="num">{{ p.eff_price | money }}{% if p.on_sale %}<br><s class="muted">{{ p.price | money }}</s>{% endif %}</td>
+    <td class="num">{% if p.track_stock %}{{ p.stock }}{% else %}∞{% endif %}</td>
+    <td>{% if p.active %}<span class="pill pill--delivered">En ligne</span>{% else %}<span class="pill pill--cancelled">Masqué</span>{% endif %}</td>
+    <td class="actions"><a href="{{ url_for('admin.product_edit', pid=p.id) }}">Modifier</a>
+      <form method="post" action="{{ url_for('admin.product_delete', pid=p.id) }}" data-confirm="Supprimer définitivement « {{ p.name }} » ?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link-danger" type="submit">Supprimer</button></form></td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">Aucun produit.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

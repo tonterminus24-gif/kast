@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Connexion · Administration</title>
+<link rel="stylesheet" href="{{ static_v('css/admin.css') }}"></head>
+<body class="login-page">
+<form class="login" method="post" novalidate>
+  <h1>R&amp;S <small>Administration</small></h1>
+  {% if error %}<p class="flash flash--error">{{ error }}</p>{% endif %}
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>E-mail<input type="email" name="email" required autocomplete="username" autofocus></label>
+  <label>Mot de passe<input type="password" name="password" required autocomplete="current-password"></label>
+  <button class="btn" type="submit">Se connecter</button>
+</form></body></html>

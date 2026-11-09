@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Mon compte | {{ site.site_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="page-head"><h1>Bonjour {{ me.name.split(' ')[0] }}</h1>
+  <p class="page-head__intro">{{ me.email }}{% if me.phone %} · {{ me.phone }}{% endif %}</p></section>
+<section class="account">
+  <h2>Mes commandes</h2>
+  {% if orders %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Référence</th><th>Date</th><th>Statut</th><th>Paiement</th><th class="num">Total</th><th></th></tr></thead>
+    <tbody>{% for o in orders %}
+      <tr><td data-label="Référence">{{ o.ref }}</td><td data-label="Date">{{ o.created_at | fmt_date }}</td>
+        <td data-label="Statut"><span class="pill pill--{{ o.status }}">{{ STATUS_LABEL[o.status] }}</span></td>
+        <td data-label="Paiement">{{ PAYMENT_STATUS[o.payment_status] }}</td>
+        <td data-label="Total" class="num">{{ o.total | money }}</td>
+        <td><a href="{{ url_for('shop.thanks', ref=o.ref) }}">Détails</a></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="empty">Vous n'avez pas encore de commande. <a href="{{ url_for('shop.shop') }}">Découvrir la boutique</a></p>{% endif %}
+  <form method="post" action="{{ url_for('account.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn btn--ghost" type="submit"><span>Se déconnecter</span></button></form>
+</section>
+{% endblock %}

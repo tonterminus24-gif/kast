@@ -1,0 +1,37 @@
+{% extends 'admin/base.html' %}
+{% block heading %}Tableau de bord{% endblock %}
+{% block content %}
+{% for text, ep in alerts %}<p class="alert"><span>{{ text }}</span> <a href="{{ url_for(ep, section='livraison') if ep == 'admin.crud' else url_for(ep) }}">Corriger →</a></p>{% endfor %}
+
+<div class="stats">
+  <div class="stat"><span>Chiffre d'affaires</span><strong>{{ revenue | money }}</strong><small>Commandes non annulées (hors tests)</small></div>
+  <div class="stat"><span>Encaissé</span><strong>{{ paid | money }}</strong><small>Commandes marquées « payées »</small></div>
+  <div class="stat"><span>Commandes</span><strong>{{ count }}</strong><small>Non annulées</small></div>
+  <div class="stat stat--warn"><span>En attente</span><strong>{{ pending }}</strong><small><a href="{{ url_for('admin.orders', statut='pending') }}">À traiter →</a></small></div>
+</div>
+
+<div class="cols">
+  <section class="panel"><h2>Évolution des ventes · 30 jours</h2>
+    <svg class="chart" viewBox="0 0 600 180" role="img" aria-label="Ventes par jour sur 30 jours" preserveAspectRatio="none">
+      {% for d in series %}{% set h = (d.total / max_total * 150) %}
+      <rect x="{{ loop.index0 * 20 + 3 }}" y="{{ 160 - h }}" width="14" height="{{ h }}" rx="2" class="bar"><title>{{ d.label }} : {{ d.total | money }} ({{ d.n }} commande{{ 's' if d.n > 1 }})</title></rect>
+      {% endfor %}
+      <line x1="0" y1="160" x2="600" y2="160" class="axis"/>
+      <text x="3" y="176" class="lbl">{{ series[0].label }}</text><text x="597" y="176" class="lbl" text-anchor="end">{{ series[-1].label }}</text>
+    </svg>
+    {% if not revenue %}<p class="muted">Aucune vente enregistrée pour le moment.</p>{% endif %}
+  </section>
+  <section class="panel"><h2>Produits les plus vendus</h2>
+    {% if top %}<table class="table"><tbody>{% for t in top %}<tr><td>{{ t.name }}</td><td class="num">{{ t.qty }} vendu{{ 's' if t.qty > 1 }}</td><td class="num">{{ t.rev | money }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">Aucune vente pour le moment.</p>{% endif %}
+    {% if low %}<h3>Stock faible</h3><ul class="plain">{% for l in low %}<li><a href="{{ url_for('admin.product_edit', pid=l.id) }}">{{ l.name }}</a> — {{ l.stock }} restant{{ 's' if l.stock > 1 }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+</div>
+
+<section class="panel"><h2>Dernières commandes</h2>
+  {% if recent %}<div class="table-wrap"><table class="table"><thead><tr><th>Réf.</th><th>Client</th><th>Date</th><th>Statut</th><th class="num">Total</th></tr></thead><tbody>
+  {% for o in recent %}<tr><td><a href="{{ url_for('admin.order_detail', oid=o.id) }}">{{ o.ref }}</a>{% if o.is_test %} <span class="pill">TEST</span>{% endif %}</td><td>{{ o.name }}</td><td>{{ o.created_at | fmt_date }}</td>
+  <td><span class="pill pill--{{ o.status }}">{{ STATUS_LABEL[o.status] }}</span></td><td class="num">{{ o.total | money }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="muted">Aucune commande.</p>{% endif %}
+</section>
+{% endblock %}

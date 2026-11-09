@@ -1,0 +1,15 @@
+{% extends 'admin/base.html' %}
+{% block heading %}Messages du formulaire de contact{% endblock %}
+{% block content %}
+{% for m in messages %}
+<article class="panel {{ 'is-done' if m.handled }}">
+  <header class="msg__head"><strong>{{ m.name }}</strong><span class="muted">{{ m.created_at | fmt_date }}</span></header>
+  <p class="muted">{% if m.phone %}{{ m.phone }}{% endif %}{% if m.phone and m.email %} · {% endif %}{% if m.email %}{{ m.email }}{% endif %}</p>
+  <p>{{ m.body }}</p>
+  <div class="actions">
+    <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ m.id }}"><button class="btn btn--ghost btn--sm" type="submit">{{ 'Marquer à traiter' if m.handled else 'Marquer comme traité' }}</button></form>
+    <form method="post" data-confirm="Supprimer ce message ?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ m.id }}"><input type="hidden" name="action" value="delete"><button class="link-danger" type="submit">Supprimer</button></form>
+  </div>
+</article>
+{% else %}<p class="muted">Aucun message.</p>{% endfor %}
+{% endblock %}

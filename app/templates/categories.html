@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Catégories | {{ site.site_name }}{% endblock %}
+{% block meta_desc %}Parcourez toutes les catégories de produits de {{ site.site_name }}.{% endblock %}
+{% block content %}
+<section class="page-head">
+  <nav class="crumbs" aria-label="Fil d'Ariane"><a href="{{ url_for('shop.home') }}">Accueil</a><span>/</span><span aria-current="page">Catégories</span></nav>
+  <h1>Nos catégories</h1>
+</section>
+<section class="section section--tight">
+  {% if categories %}
+  <div class="cats">
+    {% for c in categories %}
+    <a class="cat" href="{{ url_for('shop.category', slug=c.slug) }}" data-reveal>
+      <img src="{{ img(c.cover, c.name, thumb=True) }}" alt="" loading="lazy" decoding="async" width="640" height="800">
+      <span class="cat__label"><strong>{{ c.name }}</strong><small>{{ c.n }} produit{{ 's' if c.n > 1 }}</small></span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}<p class="empty">Aucune catégorie pour le moment.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block body_class %}is-home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero__text">
+    <p class="eyebrow" data-hero-item>{{ site.tagline }}</p>
+    <h1 data-hero-item>{{ site.hero_title }}</h1>
+    <p class="hero__lead" data-hero-item>{{ site.hero_text }}</p>
+    <div class="hero__cta" data-hero-item>
+      <a class="btn" href="{{ url_for('shop.shop') }}"><span>Découvrir la boutique</span>{{ icon('arrow', 18) }}</a>
+      <a class="btn btn--ghost" href="{{ url_for('shop.news') }}"><span>Découvrir nos produits</span></a>
+    </div>
+    <ul class="hero__points" data-hero-item>
+      <li>{{ icon('shield', 20) }}<span>Commande simple et sécurisée</span></li>
+      {% if wa_enabled %}<li>{{ icon('whatsapp', 20) }}<span>Assistance sur WhatsApp</span></li>{% endif %}
+      <li>{{ icon('truck', 20) }}<span>Suivi de votre commande</span></li>
+    </ul>
+  </div>
+  <div class="hero__visual" data-hero-visual>
+    <div class="hero__frame"><img src="{{ img(site.hero_image, site.site_name) }}" alt="{{ site.site_name }}" fetchpriority="high" width="800" height="1000"></div>
+    <div class="hero__tag"><span>{{ site.instagram_handle }}</span><small>Suivez nos nouveautés</small></div>
+  </div>
+</section>
+
+{% if banners %}
+<section class="section section--tight" aria-label="Offres">
+  <div class="banners">
+    {% for b in banners %}
+    <a class="banner" href="{{ b.link or url_for('shop.promotions') }}" data-reveal>
+      <img src="{{ img(b.image, b.title) }}" alt="" loading="lazy" decoding="async">
+      <span class="banner__txt"><strong>{{ b.title }}</strong>{% if b.subtitle %}<em>{{ b.subtitle }}</em>{% endif %}{% if b.cta %}<span class="banner__cta">{{ b.cta }} {{ icon('arrow', 16) }}</span>{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if categories %}
+<section class="section" id="categories">
+  <header class="section__head" data-reveal><p class="eyebrow">Explorer</p><h2>Nos catégories</h2></header>
+  <div class="cats">
+    {% for c in categories %}
+    <a class="cat" href="{{ url_for('shop.category', slug=c.slug) }}" data-reveal>
+      <img src="{{ img(c.cover, c.name, thumb=True) }}" alt="" loading="lazy" decoding="async" width="640" height="800">
+      <span class="cat__label"><strong>{{ c.name }}</strong><small>{{ c.n }} produit{{ 's' if c.n > 1 }}</small></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <header class="section__head section__head--row" data-reveal>
+    <div><p class="eyebrow">Sélection</p><h2>Produits populaires</h2></div>
+    <a class="link-arrow" href="{{ url_for('shop.shop') }}">Tout voir {{ icon('arrow', 16) }}</a>
+  </header>
+  <div class="grid">{% with products=popular %}{% include '_cards.html' %}{% endwith %}</div>
+</section>
+
+<section class="section section--tint">
+  <header class="section__head section__head--row" data-reveal>
+    <div><p class="eyebrow">Derniers arrivages</p><h2>Nouveautés</h2></div>
+    <a class="link-arrow" href="{{ url_for('shop.news') }}">Toutes les nouveautés {{ icon('arrow', 16) }}</a>
+  </header>
+  <div class="grid">{% with products=newest %}{% include '_cards.html' %}{% endwith %}</div>
+</section>
+
+{% if promos %}
+<section class="section promo">
+  <header class="section__head section__head--row" data-reveal>
+    <div><p class="eyebrow eyebrow--light">Offres</p><h2>{{ site.promo_headline }}</h2></div>
+    <a class="link-arrow link-arrow--light" href="{{ url_for('shop.promotions') }}">Toutes les promotions {{ icon('arrow', 16) }}</a>
+  </header>
+  <div class="grid grid--4">{% with products=promos %}{% include '_cards.html' %}{% endwith %}</div>
+</section>
+{% endif %}
+
+<section class="section insta" id="instagram">
+  <header class="section__head section__head--row" data-reveal>
+    <div><p class="eyebrow">Instagram</p><h2>{{ site.instagram_handle or 'Suivez-nous' }}</h2></div>
+    {% if site.instagram_url %}<a class="btn btn--ghost" href="{{ site.instagram_url }}" target="_blank" rel="noopener">{{ icon('instagram', 18) }}<span>Suivre sur Instagram</span></a>{% endif %}
+  </header>
+  {% if posts %}
+  <div class="insta__grid">
+    {% for ps in posts %}
+    <a href="{{ ps.url or site.instagram_url }}" target="_blank" rel="noopener" data-reveal aria-label="{{ ps.caption or 'Publication Instagram' }}">
+      <img src="{{ img(ps.image, ps.caption or 'Instagram') }}" alt="{{ ps.caption }}" loading="lazy" decoding="async" width="400" height="400">
+      <span class="insta__over">{{ icon('instagram', 26) }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="insta__empty" data-reveal>
+    {{ icon('instagram', 36) }}
+    <p>Retrouvez toutes nos publications, nouveautés et offres du moment sur notre compte Instagram officiel.</p>
+    {% if site.instagram_url %}<a class="btn" href="{{ site.instagram_url }}" target="_blank" rel="noopener"><span>Voir le compte {{ site.instagram_handle }}</span></a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

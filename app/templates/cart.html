@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Panier | {{ site.site_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block content %}
+<section class="page-head"><h1>Votre panier</h1></section>
+<section class="cart-page" id="cart-main" data-cart-page>
+  {% if st['items'] %}
+  <div class="cart-page__layout">
+    <ul class="cart-lines">
+      {% for it in st['items'] %}
+      <li class="cart-line" data-key="{{ it.key }}">
+        <a href="{{ it.url }}" class="cart-line__img"><img src="{{ it.image }}" alt="" width="96" height="120" loading="lazy"></a>
+        <div class="cart-line__info">
+          <a href="{{ it.url }}" class="cart-line__name">{{ it.name }}</a>
+          {% if it.variant %}<span class="cart-line__variant">{{ it.variant }}</span>{% endif %}
+          <span class="cart-line__unit">{{ it.unit }}</span>
+          <div class="qty qty--sm">
+            <button type="button" data-cart-dec aria-label="Diminuer la quantité">{{ icon('minus', 14) }}</button>
+            <span aria-live="polite">{{ it.qty }}</span>
+            <button type="button" data-cart-inc data-max="{{ it.max }}" aria-label="Augmenter la quantité" {{ 'disabled' if it.qty >= it.max }}>{{ icon('plus', 14) }}</button>
+          </div>
+        </div>
+        <div class="cart-line__end"><strong>{{ it.total }}</strong>
+          <button class="link-danger" type="button" data-cart-remove>{{ icon('trash', 16) }} Retirer</button></div>
+      </li>
+      {% endfor %}
+    </ul>
+    <aside class="summary">
+      <h2>Récapitulatif</h2>
+      <dl>
+        <div><dt>Sous-total</dt><dd>{{ st.subtotal_label }}</dd></div>
+        {% if st.discount %}<div class="is-discount"><dt>Réduction {% if st.code %}({{ st.code }}){% endif %}</dt><dd>−{{ st.discount_label }}</dd></div>{% endif %}
+        <div><dt>Livraison</dt><dd>Calculée à l'étape suivante</dd></div>
+        <div class="is-total"><dt>Total</dt><dd>{{ st.total_label }}</dd></div>
+      </dl>
+      <form class="code-form" data-code-form>
+        <label class="sr" for="code-input">Code de réduction</label>
+        <input id="code-input" name="code" type="text" placeholder="Code de réduction" value="{{ st.code }}" maxlength="40" autocomplete="off">
+        <button class="btn btn--sm btn--ghost" type="submit"><span>Appliquer</span></button>
+      </form>
+      <p class="field-error" data-code-error hidden></p>
+      <a class="btn btn--block" href="{{ url_for('shop.checkout') }}"><span>Valider ma commande</span>{{ icon('arrow', 18) }}</a>
+      {% if wa_link %}<a class="btn btn--wa btn--block" href="{{ wa_link }}" target="_blank" rel="noopener">{{ icon('whatsapp', 20) }}<span>Envoyer mon panier sur WhatsApp</span></a>{% endif %}
+      <a class="link-arrow link-arrow--center" href="{{ url_for('shop.shop') }}">Continuer mes achats</a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty-cart">{{ icon('bag', 44) }}<h2>Votre panier est vide</h2><p>Parcourez la boutique pour découvrir nos produits.</p>
+    <a class="btn" href="{{ url_for('shop.shop') }}"><span>Découvrir la boutique</span></a></div>
+  {% endif %}
+</section>
+{% endblock %}

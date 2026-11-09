@@ -1,0 +1,31 @@
+{% from '_icons.html' import icon %}
+{% for p in products %}
+<article class="card" data-reveal>
+  <a class="card__media" href="{{ url_for('shop.product', slug=p.slug) }}" aria-label="{{ p.name }}">
+    <img src="{{ img(p.image, p.name, thumb=True) }}" alt="{{ p.name }}" loading="lazy" decoding="async" width="640" height="800">
+    <span class="card__badges">
+      {% if p.on_sale %}<span class="badge badge--sale">−{{ ((p.price - p.eff_price) * 100 // p.price) }}%</span>{% endif %}
+      {% if p.is_new %}<span class="badge">Nouveau</span>{% endif %}
+      {% if not p.in_stock %}<span class="badge badge--out">Épuisé</span>{% endif %}
+    </span>
+  </a>
+  <div class="card__body">
+    {% if p.category_name %}<p class="card__cat">{{ p.category_name }}</p>{% endif %}
+    <h3 class="card__title"><a href="{{ url_for('shop.product', slug=p.slug) }}">{{ p.name }}</a></h3>
+    <p class="price">
+      <span class="price__now">{{ p.eff_price | money }}</span>
+      {% if p.on_sale %}<s class="price__old">{{ p.price | money }}</s>{% endif %}
+    </p>
+    <p class="card__stock {{ 'is-out' if not p.in_stock else ('is-low' if p.track_stock and p.stock <= 3 else '') }}">
+      {% if not p.in_stock %}Indisponible{% elif p.track_stock and p.stock <= 3 %}Plus que {{ p.stock }} en stock{% else %}Disponible{% endif %}
+    </p>
+    {% if p.in_stock and not p.variant_values %}
+    <button class="btn btn--sm btn--block" type="button" data-add="{{ p.id }}" data-name="{{ p.name }}">{{ icon('bag', 18) }}<span>Ajouter au panier</span></button>
+    {% else %}
+    <a class="btn btn--sm btn--block btn--ghost" href="{{ url_for('shop.product', slug=p.slug) }}"><span>{{ 'Choisir une option' if p.in_stock else 'Voir la fiche' }}</span></a>
+    {% endif %}
+  </div>
+</article>
+{% else %}
+<p class="empty">Aucun produit à afficher pour le moment.</p>
+{% endfor %}

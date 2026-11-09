@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Connexion | {{ site.site_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Connexion</h1>
+  <p class="muted">Accédez à votre compte pour suivre vos commandes.</p>
+  {% if error %}<p class="flash flash--error">{{ error }}</p>{% endif %}
+  <form method="post" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>E-mail</span><input type="email" name="email" required autocomplete="email" maxlength="120"></label>
+    <label class="field"><span>Mot de passe</span><input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn btn--block" type="submit"><span>Se connecter</span>{{ icon('arrow', 18) }}</button>
+  </form>
+  <p class="auth__alt">Pas encore de compte ? <a href="{{ url_for('account.register') }}">Créer un compte</a></p>
+  <p class="hint">Le compte est facultatif : vous pouvez aussi commander sans vous inscrire.</p>
+</section>
+{% endblock %}

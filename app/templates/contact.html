@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Contact | {{ site.site_name }}{% endblock %}
+{% block meta_desc %}Contactez {{ site.site_name }} : questions, commandes, informations de livraison.{% endblock %}
+{% macro err(name) %}{% if errors.get(name) %}<span class="field-error">{{ errors[name] }}</span>{% endif %}{% endmacro %}
+{% block content %}
+<section class="page-head"><h1>Contact</h1><p class="page-head__intro">Une question sur un produit, une commande ou la livraison ? Écrivez-nous.</p></section>
+<section class="contact">
+  <div class="contact__info">
+    {% if wa_enabled %}<a class="contact__item contact__item--wa" href="{{ wa_float }}" target="_blank" rel="noopener">{{ icon('whatsapp', 26) }}<span><strong>WhatsApp</strong><small>Réponse la plus rapide</small></span></a>{% endif %}
+    {% if site.phone %}<a class="contact__item" href="tel:{{ site.phone|replace(' ', '') }}">{{ icon('phone', 26) }}<span><strong>Téléphone</strong><small>{{ site.phone }}</small></span></a>{% endif %}
+    {% if site.email %}<a class="contact__item" href="mailto:{{ site.email }}">{{ icon('mail', 26) }}<span><strong>E-mail</strong><small>{{ site.email }}</small></span></a>{% endif %}
+    {% if site.instagram_url %}<a class="contact__item" href="{{ site.instagram_url }}" target="_blank" rel="noopener">{{ icon('instagram', 26) }}<span><strong>Instagram</strong><small>{{ site.instagram_handle }}</small></span></a>{% endif %}
+    {% if site.address %}<div class="contact__item">{{ icon('pin', 26) }}<span><strong>Adresse</strong><small>{{ site.address }}</small></span></div>{% endif %}
+  </div>
+  <form class="contact__form" method="post" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="field"><span>Nom</span><input name="name" value="{{ form.name }}" required maxlength="120" autocomplete="name">{{ err('name') }}</label>
+    <div class="field-row">
+      <label class="field"><span>Téléphone</span><input name="phone" type="tel" value="{{ form.phone }}" maxlength="30" autocomplete="tel">{{ err('phone') }}</label>
+      <label class="field"><span>E-mail</span><input name="email" type="email" value="{{ form.email }}" maxlength="120" autocomplete="email">{{ err('email') }}</label>
+    </div>
+    <label class="field"><span>Message</span><textarea name="body" rows="5" required maxlength="1500">{{ form.body }}</textarea>{{ err('body') }}</label>
+    <button class="btn" type="submit"><span>Envoyer le message</span>{{ icon('arrow', 18) }}</button>
+  </form>
+</section>
+{% endblock %}

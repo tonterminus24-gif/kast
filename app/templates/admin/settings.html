@@ -1,0 +1,78 @@
+{% extends 'admin/base.html' %}
+{% block heading %}Paramètres du site{% endblock %}
+{% macro err(n) %}{% if errors.get(n) %}<span class="field-error">{{ errors[n] }}</span>{% endif %}{% endmacro %}
+{% block content %}
+<form class="card-form" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  <fieldset><legend>Boutique et contact</legend>
+    <div class="grid2">
+      <label>Nom de la boutique<input name="site_name" value="{{ site.site_name }}" maxlength="120"></label>
+      <label>Slogan<input name="tagline" value="{{ site.tagline }}" maxlength="120"></label>
+      <label>Numéro WhatsApp (avec indicatif, ex. 225XXXXXXXXXX)<input name="whatsapp_number" value="{{ site.whatsapp_number }}" inputmode="tel">{{ err('whatsapp_number') }}<small>Tant qu'il est vide, tous les boutons WhatsApp sont masqués.</small></label>
+      <label>Téléphone<input name="phone" value="{{ site.phone }}">{{ err('phone') }}</label>
+      <label>E-mail<input type="email" name="email" value="{{ site.email }}"></label>
+      <label>Adresse<input name="address" value="{{ site.address }}"></label>
+      <label>Ville / pays<input name="city" value="{{ site.city }}"></label>
+      <label>Devise affichée<input name="currency" value="{{ site.currency }}" maxlength="10"></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Réseaux sociaux</legend>
+    <div class="grid3">
+      <label>Instagram (lien)<input name="instagram_url" value="{{ site.instagram_url }}">{{ err('instagram_url') }}</label>
+      <label>Identifiant Instagram<input name="instagram_handle" value="{{ site.instagram_handle }}"></label>
+      <label>Facebook (lien)<input name="facebook_url" value="{{ site.facebook_url }}">{{ err('facebook_url') }}</label>
+      <label>TikTok (lien)<input name="tiktok_url" value="{{ site.tiktok_url }}">{{ err('tiktok_url') }}</label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Page d'accueil</legend>
+    <label>Titre principal<input name="hero_title" value="{{ site.hero_title }}" maxlength="120"></label>
+    <label>Texte d'introduction<textarea name="hero_text" rows="2" maxlength="600">{{ site.hero_text }}</textarea></label>
+    <label>Titre de la section promotions<input name="promo_headline" value="{{ site.promo_headline }}"></label>
+    <label>Présentation de la boutique (pied de page)<textarea name="about_text" rows="3" maxlength="600">{{ site.about_text }}</textarea></label>
+    <label>Description pour Google (SEO)<textarea name="seo_description" rows="2" maxlength="600">{{ site.seo_description }}</textarea></label>
+    <div class="grid2">
+      <label>Photo principale (hero){% if site.hero_image %}<img class="thumb thumb--lg" src="{{ img(site.hero_image, '', thumb=True) }}" alt="">{% endif %}<input type="file" name="hero_image" accept="image/*">{{ err('hero_image') }}</label>
+      <label>Logo{% if site.logo %}<img class="thumb thumb--lg" src="{{ img(site.logo, '', thumb=True) }}" alt="">{% endif %}<input type="file" name="logo" accept="image/*">{{ err('logo') }}</label>
+    </div>
+    <div class="checks">{% if site.hero_image %}<label class="check"><input type="checkbox" name="remove_hero_image"> Retirer la photo principale</label>{% endif %}
+      {% if site.logo %}<label class="check"><input type="checkbox" name="remove_logo"> Retirer le logo</label>{% endif %}</div>
+  </fieldset>
+
+  <fieldset><legend>Couleurs de la marque</legend>
+    <div class="grid3">
+      <label>Couleur principale<input type="color" name="color_primary" value="{{ site.color_primary }}">{{ err('color_primary') }}</label>
+      <label>Couleur d'accent<input type="color" name="color_accent" value="{{ site.color_accent }}">{{ err('color_accent') }}</label>
+      <label>Fond du site<input type="color" name="color_bg" value="{{ site.color_bg }}">{{ err('color_bg') }}</label>
+    </div>
+    <p class="muted">Palette provisoire : à ajuster d'après le logo et les visuels officiels de R&amp;S Boutiques.</p>
+  </fieldset>
+
+  <fieldset><legend>Paiements et livraison</legend>
+    <p class="muted">Aucun paiement n'est prélevé par le site. Pour le Mobile Money, le client envoie le montant à votre numéro puis vous marquez la commande « payée ». Un mode Mobile Money n'est proposé au client que si son numéro est renseigné.</p>
+    <div class="checks"><label class="check"><input type="checkbox" name="pay_whatsapp" {{ 'checked' if site.pay_whatsapp == '1' }}> Confirmer le paiement via WhatsApp</label>
+      <label class="check"><input type="checkbox" name="pay_cod" {{ 'checked' if site.pay_cod == '1' }}> Paiement à la livraison</label></div>
+    <div class="grid3">
+      <div><label class="check"><input type="checkbox" name="pay_orange" {{ 'checked' if site.pay_orange == '1' }}> Orange Money</label><label>Numéro<input name="pay_orange_number" value="{{ site.pay_orange_number }}">{{ err('pay_orange_number') }}</label></div>
+      <div><label class="check"><input type="checkbox" name="pay_mtn" {{ 'checked' if site.pay_mtn == '1' }}> MTN Mobile Money</label><label>Numéro<input name="pay_mtn_number" value="{{ site.pay_mtn_number }}">{{ err('pay_mtn_number') }}</label></div>
+      <div><label class="check"><input type="checkbox" name="pay_wave" {{ 'checked' if site.pay_wave == '1' }}> Wave</label><label>Numéro<input name="pay_wave_number" value="{{ site.pay_wave_number }}">{{ err('pay_wave_number') }}</label></div>
+    </div>
+    <label>Livraison offerte à partir de ({{ site.currency }}, 0 = désactivé)<input type="number" name="free_delivery_threshold" min="0" value="{{ site.free_delivery_threshold }}"></label>
+    <p class="muted">Les frais par zone se règlent dans <a href="{{ url_for('admin.crud', section='livraison') }}">Livraison</a>.</p>
+  </fieldset>
+
+  <fieldset><legend>Mode démonstration</legend>
+    <label class="check"><input type="checkbox" name="demo_mode" {{ 'checked' if site.demo_mode == '1' }}> Afficher le bandeau « catalogue provisoire » et marquer les commandes comme tests</label>
+  </fieldset>
+  <div class="form-actions"><button class="btn" type="submit">Enregistrer les paramètres</button></div>
+</form>
+
+<form class="panel danger" method="post" action="{{ url_for('admin.purge_demo') }}" data-confirm="Supprimer les produits, catégories et commandes provisoires ? Cette action est définitive.">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h2>Mise en production</h2>
+  <p>Supprime tous les produits et catégories provisoires ainsi que les commandes de test, puis désactive le mode démonstration. À faire avant l'ouverture au public, après avoir ajouté vos vrais produits.</p>
+  <button class="btn btn--danger" type="submit">Supprimer les données provisoires</button>
+</form>
+{% endblock %}

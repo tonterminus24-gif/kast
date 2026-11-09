@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Commande | {{ site.site_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% macro err(name) %}{% if errors.get(name) %}<span class="field-error" id="e-{{ name }}">{{ errors[name] }}</span>{% endif %}{% endmacro %}
+
+{% block content %}
+<section class="page-head">
+  <nav class="crumbs"><a href="{{ url_for('shop.cart') }}">Panier</a><span>/</span><span aria-current="page">Commande</span></nav>
+  <h1>Finaliser ma commande</h1>
+</section>
+<section class="cart-page">
+  <form class="cart-page__layout checkout" method="post" action="{{ url_for('shop.checkout') }}" novalidate data-checkout>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="checkout__fields">
+      <fieldset><legend><span class="step">1</span> Vos coordonnées</legend>
+        <label class="field"><span>Nom et prénom</span><input name="name" value="{{ form.name }}" required autocomplete="name" maxlength="100" {{ 'aria-invalid=true aria-describedby=e-name' if errors.name }}>{{ err('name') }}</label>
+        <label class="field"><span>Numéro de téléphone</span><input name="phone" type="tel" value="{{ form.phone }}" required autocomplete="tel" inputmode="tel" placeholder="Ex. 07 00 00 00 00" maxlength="30" {{ 'aria-invalid=true aria-describedby=e-phone' if errors.phone }}>{{ err('phone') }}</label>
+      </fieldset>
+      <fieldset><legend><span class="step">2</span> Livraison</legend>
+        {% if zones %}
+        <label class="field"><span>Zone de livraison</span>
+          <select name="zone_id" required data-zone {{ 'aria-invalid=true' if errors.zone_id }}>
+            <option value="">Choisir…</option>
+            {% for z in zones %}<option value="{{ z.id }}" data-fee="{{ z.fee if z.fee is not none else '' }}" {{ 'selected' if form.zone_id == z.id|string }}>{{ z.name }} — {{ (z.fee|money) if z.fee is not none else 'frais à confirmer' }}</option>{% endfor %}
+          </select>{{ err('zone_id') }}</label>
+        {% endif %}
+        <label class="field"><span>Ville</span><input name="city" value="{{ form.city }}" required autocomplete="address-level2" maxlength="80" {{ 'aria-invalid=true aria-describedby=e-city' if errors.city }}>{{ err('city') }}</label>
+        <label class="field"><span>Adresse de livraison (quartier, repère…)</span><textarea name="address" rows="3" required maxlength="250" autocomplete="street-address" {{ 'aria-invalid=true aria-describedby=e-address' if errors.address }}>{{ form.address }}</textarea>{{ err('address') }}</label>
+        <label class="field"><span>Note pour la boutique (facultatif)</span><textarea name="note" rows="2" maxlength="500">{{ form.note }}</textarea></label>
+      </fieldset>
+      <fieldset><legend><span class="step">3</span> Paiement</legend>
+        {% if methods %}
+        <div class="pay">
+          {% for m in methods %}
+          <label class="pay__opt"><input type="radio" name="payment_method" value="{{ m.code }}" {{ 'checked' if form.payment_method == m.code }} required>
+            <span><strong>{{ m.label }}</strong><small>{{ m.help }}</small></span></label>
+          {% endfor %}
+        </div>{{ err('payment_method') }}
+        <p class="hint">Aucun paiement n'est prélevé sur ce site : la commande est confirmée avec la boutique.</p>
+        {% else %}
+        <p class="field-error">Aucun mode de paiement n'est configuré pour le moment. Contactez la boutique.</p>
+        {% endif %}
+      </fieldset>
+    </div>
+
+    <aside class="summary">
+      <h2>Votre commande</h2>
+      <ul class="summary__items">
+        {% for it in st['items'] %}<li><span>{{ it.qty }} × {{ it.name }}{% if it.variant %} <small>({{ it.variant }})</small>{% endif %}</span><b>{{ it.total }}</b></li>{% endfor %}
+      </ul>
+      <dl data-summary data-subtotal="{{ st.subtotal }}" data-discount="{{ st.discount }}" data-threshold="{{ threshold }}" data-currency="{{ site.currency }}">
+        <div><dt>Sous-total</dt><dd>{{ st.subtotal_label }}</dd></div>
+        {% if st.discount %}<div class="is-discount"><dt>Réduction ({{ st.code }})</dt><dd>−{{ st.discount_label }}</dd></div>{% endif %}
+        <div><dt>Livraison</dt><dd data-ship>Choisissez une zone</dd></div>
+        <div class="is-total"><dt>Total</dt><dd data-total>{{ st.total_label }}</dd></div>
+      </dl>
+      <button class="btn btn--block" type="submit" {{ 'disabled' if not methods }}><span>Confirmer la commande</span>{{ icon('check', 18) }}</button>
+      <p class="hint">En commandant, vous acceptez nos <a href="{{ url_for('shop.page', slug='cgv') }}">conditions générales de vente</a>.</p>
+    </aside>
+  </form>
+</section>
+{% endblock %}
