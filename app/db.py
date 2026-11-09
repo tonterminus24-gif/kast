@@ -141,6 +141,7 @@ DEFAULT_SETTINGS = {
     "color_bg": "#0E0D0C",
     "currency": "FCFA",
     "demo_mode": "1",
+    "demo_seeded": "0",
     "free_delivery_threshold": "0",
     "pay_whatsapp": "1",
     "pay_cod": "0",

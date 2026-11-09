@@ -42,7 +42,7 @@ def _link_uploads(app, data_dir):
 
 def _bootstrap(app):
     """Premier démarrage sans terminal : compte admin (ADMIN_EMAIL/ADMIN_PASSWORD) et démo (SEED_DEMO=1)."""
-    from .db import get_db, get_settings, now_iso
+    from .db import get_db, get_settings, now_iso, set_setting
     from .seed import seed_demo, seed_media
     email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
     password = os.environ.get("ADMIN_PASSWORD", "")
@@ -56,8 +56,12 @@ def _bootstrap(app):
                 app.logger.warning("Compte administrateur créé pour %s. Supprimez ADMIN_PASSWORD de l'environnement.", email)
             else:
                 app.logger.error("ADMIN_EMAIL invalide ou ADMIN_PASSWORD < 10 caractères : compte non créé.")
-        if os.environ.get("SEED_DEMO") == "1":
+        st = get_settings()
+        # Démo : créée une seule fois (SEED_DEMO=1 la force ; sinon automatique au tout premier démarrage
+        # tant que le mode démonstration est actif). Le drapeau évite qu'elle ne réapparaisse après suppression.
+        if os.environ.get("SEED_DEMO") == "1" or (st.get("demo_mode") == "1" and st.get("demo_seeded") != "1"):
             seed_demo()
+            set_setting("demo_seeded", "1")
         # Tant que le mode démonstration est actif, complète les produits provisoires sans photo
         # (idempotent : n'écrase rien ; désactivé après « Supprimer les données provisoires »).
         if get_settings().get("demo_mode") == "1":
