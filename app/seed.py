@@ -58,8 +58,9 @@ def seed_demo(force=False, with_media=False):
              "Description provisoire. Remplacez ce produit par un vrai article depuis l'administration "
              "(photos, prix, stock, variantes).", price, promo, stock, feat, new,
              "Option" if variants else "", variants, now_iso()))
-    db.execute("INSERT INTO delivery_zones(name, fee, position) VALUES ('Abidjan', NULL, 0)")
-    db.execute("INSERT INTO delivery_zones(name, fee, position) VALUES ('Hors Abidjan', NULL, 1)")
+    if not db.execute("SELECT 1 FROM delivery_zones LIMIT 1").fetchone():
+        db.execute("INSERT INTO delivery_zones(name, fee, position) VALUES ('Abidjan', NULL, 0)")
+        db.execute("INSERT INTO delivery_zones(name, fee, position) VALUES ('Hors Abidjan', NULL, 1)")
     db.commit()
     if with_media:
         seed_media()
