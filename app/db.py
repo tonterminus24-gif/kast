@@ -103,6 +103,11 @@ CREATE TABLE IF NOT EXISTS instagram_posts (
   caption TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS testimonials (
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1
+);
+
 CREATE TABLE IF NOT EXISTS pages (
   slug TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL
@@ -124,11 +129,12 @@ DEFAULT_SETTINGS = {
     "email": "",
     "address": "Angré · Yopougon · Koumassi · Bingerville",
     "city": "Abidjan, Côte d'Ivoire",
+    "opening_hours": "Du lundi au samedi, de 10h à 20h",
     "instagram_url": "https://www.instagram.com/rsboutiques_officiel/",
     "instagram_handle": "@rsboutiques_officiel",
     "facebook_url": "",
     "tiktok_url": "",
-    "hero_title": "Bienvenue chez R&S Boutiques",
+    "hero_title": "Le style R&S, livré chez vous",
     "hero_text": "Découvrez nos produits, commandez en ligne et faites-vous livrer. "
                  "Une question ? Écrivez-nous directement sur WhatsApp.",
     "hero_image": "",
@@ -136,9 +142,9 @@ DEFAULT_SETTINGS = {
                   "Retrouvez ici l'ensemble de nos produits et commandez simplement. "
                   "Nos boutiques (Angré, Yopougon, Koumassi, Bingerville) sont ouvertes du lundi au samedi, de 10h à 20h.",
     "promo_headline": "Nos offres du moment",
-    "color_primary": "#F2EBDD",
-    "color_accent": "#C9B27C",
-    "color_bg": "#0E0D0C",
+    "color_primary": "#15120F",
+    "color_accent": "#CF2A2E",
+    "color_bg": "#F5F0E8",
     "currency": "FCFA",
     "demo_mode": "1",
     "demo_seeded": "0",
@@ -244,10 +250,12 @@ def init_db(app):
         )
     # Migration : anciennes couleurs par défaut -> nouvelle direction artistique
     # (une couleur choisie par la boutique n'est jamais touchée).
-    for key, olds, new in (("color_primary", ("#17130F", "#111111"), "#F2EBDD"),
-                           ("color_accent", ("#B08D57", "#FF4F1F"), "#C9B27C"),
-                           ("color_bg", ("#F8F4EC", "#F3F2EE"), "#0E0D0C")):
+    for key, olds, new in (("color_primary", ("#17130F", "#111111", "#F2EBDD"), "#15120F"),
+                           ("color_accent", ("#B08D57", "#FF4F1F", "#C9B27C"), "#CF2A2E"),
+                           ("color_bg", ("#F8F4EC", "#F3F2EE", "#0E0D0C"), "#F5F0E8")):
         for old in olds:
             conn.execute("UPDATE settings SET value = ? WHERE key = ? AND value = ?", (new, key, old))
+    conn.execute("UPDATE settings SET value = ? WHERE key = 'hero_title' AND value = ?",
+                 ("Le style R&S, livré chez vous", "Bienvenue chez R&S Boutiques"))
     conn.commit()
     conn.close()

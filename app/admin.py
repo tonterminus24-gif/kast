@@ -323,6 +323,14 @@ CRUD = {
                    F("max_uses", "Utilisations max.", "int", default=0),
                    F("expires_at", "Expire le", "date"), F("active", "Actif", "bool", default=1)],
     },
+    "temoignages": {
+        "title": "Témoignages clients", "table": "testimonials", "order": "position, id",
+        "note": "N'ajoutez que de vrais avis de vos clientes, avec leur accord. La section « Elles en parlent » "
+                "n'apparaît sur l'accueil que s'il y en a au moins un.",
+        "fields": [F("name", "Prénom (ou prénom + initiale)", required=True), F("city", "Ville / quartier"),
+                   F("body", "Avis", "textarea", required=True),
+                   F("position", "Ordre", "int", default=0), F("active", "Visible", "bool", default=1)],
+    },
     "instagram": {
         "title": "Publications Instagram", "table": "instagram_posts", "order": "position, id",
         "note": "Ajoutez les visuels de vos publications avec le lien vers chaque post. "
@@ -448,7 +456,7 @@ def crud_delete(section, rid):
 
 # ---------------------------------------------------------------- Paramètres
 
-TEXT_SETTINGS = ["site_name", "tagline", "phone", "email", "address", "city", "instagram_handle",
+TEXT_SETTINGS = ["site_name", "tagline", "phone", "email", "address", "city", "opening_hours", "instagram_handle",
                  "hero_title", "hero_text", "about_text", "promo_headline", "seo_description", "currency"]
 URL_SETTINGS = ["instagram_url", "facebook_url", "tiktok_url"]
 FLAGS = ["demo_mode", "pay_whatsapp", "pay_cod", "pay_orange", "pay_mtn", "pay_wave"]

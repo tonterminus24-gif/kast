@@ -30,12 +30,13 @@ def home():
     promos = sv.list_products("eff_price < p.price", order="(p.price - eff_price) DESC", limit=4)
     banners = q("SELECT * FROM banners WHERE active = 1 ORDER BY position, id")
     posts = q("SELECT * FROM instagram_posts ORDER BY position, id LIMIT 6")
+    testimonials = q("SELECT * FROM testimonials WHERE active = 1 ORDER BY position, id LIMIT 4")
     ld = {"@context": "https://schema.org", "@type": "Store", "name": s["site_name"],
           "url": request.url_root, "sameAs": [u for u in (s["instagram_url"], s["facebook_url"], s["tiktok_url"]) if u]}
     if s["phone"]:
         ld["telephone"] = s["phone"]
     return render_template("home.html", categories=categories, popular=popular, newest=newest,
-                           promos=promos, banners=banners, posts=posts, ld=ld)
+                           promos=promos, banners=banners, posts=posts, testimonials=testimonials, ld=ld)
 
 
 # ----------------------------------------------------------------- Catalogue

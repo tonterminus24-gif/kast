@@ -1,6 +1,6 @@
 {% from '_icons.html' import icon %}
 {% for p in products %}
-<article class="card{{ ' card--lead' if lead_first and loop.first }}{{ ' card--out' if not p.in_stock }}" data-reveal>
+<article class="card{{ ' card--out' if not p.in_stock }}" data-reveal>
   <div class="card__wrap">
   <a class="card__media" href="{{ url_for('shop.product', slug=p.slug) }}" aria-label="{{ p.name }}">
     <img src="{{ img(p.image, p.name, thumb=True) }}" alt="{{ p.name }}" loading="lazy" decoding="async" width="640" height="800">
@@ -12,9 +12,9 @@
     </span>
   </a>
   {% if p.in_stock and not p.variant_values %}
-  <button class="card__quick" type="button" data-add="{{ p.id }}" data-name="{{ p.name }}" aria-label="Ajouter {{ p.name }} au panier">{{ icon('plus', 20) }}<span class="sr">Ajouter</span></button>
+  <button class="card__quick" type="button" data-add="{{ p.id }}" data-name="{{ p.name }}" aria-label="Ajouter {{ p.name }} au panier">{{ icon('plus', 18) }}<span>Ajouter</span></button>
   {% elif p.in_stock %}
-  <a class="card__quick" href="{{ url_for('shop.product', slug=p.slug) }}" aria-label="Choisir une option pour {{ p.name }}">{{ icon('arrow', 20) }}</a>
+  <a class="card__quick" href="{{ url_for('shop.product', slug=p.slug) }}" aria-label="Choisir une option pour {{ p.name }}">{{ icon('arrow', 18) }}<span>Choisir</span></a>
   {% endif %}
   </div>
   <div class="card__body">

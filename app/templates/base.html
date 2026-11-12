@@ -17,10 +17,10 @@
 <meta property="og:locale" content="fr_CI">
 <meta name="twitter:card" content="summary_large_image">
 <script src="{{ static_v('js/boot.js') }}"></script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e0d0c'/%3E%3Ctext x='16' y='21' font-size='14' text-anchor='middle' fill='%23c9b27c' font-family='Georgia'%3ER%26S%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315120f'/%3E%3Ctext x='16' y='21' font-size='14' text-anchor='middle' fill='%23f5f0e8' font-family='Georgia'%3ER%26S%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="{{ static_v('css/style.css') }}">
 <style>:root{--ink:{{ site.color_primary }};--accent:{{ site.color_accent }};--bg:{{ site.color_bg }}}</style>
 {% if ld %}<script type="application/ld+json">{{ ld | tojson }}</script>{% endif %}
@@ -28,7 +28,6 @@
 </head>
 <body data-csrf="{{ csrf_token() }}" class="{% block body_class %}{% endblock %}">
 <a class="skip" href="#main">Aller au contenu</a>
-<div class="preloader" id="preloader" aria-hidden="true"><span class="preloader__mark">R&amp;S</span><span class="preloader__bar"></span></div>
 
 {% if site.demo_mode == '1' %}
 <div class="notice" role="note">Catalogue provisoire de démonstration — les produits de R&amp;S Boutiques seront ajoutés prochainement.</div>
@@ -54,7 +53,7 @@
     <div class="header__actions">
       <button class="icon-btn" type="button" data-search-open aria-label="Rechercher">{{ icon('search') }}</button>
       <a class="icon-btn header__account" href="{{ url_for('account.home') }}" aria-label="{{ 'Mon compte (' ~ customer_name ~ ')' if customer_name else 'Mon compte' }}">{{ icon('user') }}</a>
-      <a class="icon-btn cart-btn" href="{{ url_for('shop.cart') }}" data-cart-open aria-label="Panier">{{ icon('bag') }}<span class="cart-count" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span></a>
+      <a class="icon-btn cart-btn" href="{{ url_for('shop.cart') }}" data-cart-open aria-label="Panier">{{ icon('bag') }}<span class="cart-btn__label">Panier</span><span class="cart-count" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span></a>
     </div>
   </div>
 </header>
@@ -84,9 +83,9 @@
 </main>
 
 <footer class="footer">
-  <div class="footer__grid">
+  <div class="footer__top">
     <div class="footer__about">
-      <a class="brand brand--light" href="{{ url_for('shop.home') }}">{% if site.logo %}<img src="{{ img(site.logo, site.site_name, thumb=True) }}" alt="{{ site.site_name }}" height="40">{% else %}<span class="brand__mark">R&amp;S</span><span class="brand__name">BOUTIQUES</span>{% endif %}</a>
+      <a class="brand brand--light" href="{{ url_for('shop.home') }}">{% if site.logo %}<img src="{{ img(site.logo, site.site_name, thumb=True) }}" alt="{{ site.site_name }}" height="40">{% else %}<span class="brand__mark">R&amp;S</span>{% endif %}</a>
       <p>{{ site.about_text }}</p>
       <div class="footer__social">
         {% if site.instagram_url %}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram">{{ icon('instagram') }}</a>{% endif %}
@@ -94,23 +93,23 @@
         {% if wa_enabled %}<a href="{{ wa_float }}" target="_blank" rel="noopener" aria-label="WhatsApp">{{ icon('whatsapp') }}</a>{% endif %}
       </div>
     </div>
-    <div><h3>Navigation</h3><ul>
-      <li><a href="{{ url_for('shop.shop') }}">Boutique</a></li><li><a href="{{ url_for('shop.categories') }}">Catégories</a></li>
+    <div><h3>Nos boutiques</h3>
+      <ul>{% for place in (site.address or '').split('·') if place.strip() %}<li>{{ place.strip() }}</li>{% else %}<li>{{ site.city }}</li>{% endfor %}</ul>
+      {% if site.opening_hours %}<p class="footer__hours">{{ site.opening_hours }}</p>{% endif %}</div>
+    <div><h3>Boutique en ligne</h3><ul>
+      <li><a href="{{ url_for('shop.shop') }}">Toute la boutique</a></li><li><a href="{{ url_for('shop.categories') }}">Collections</a></li>
       <li><a href="{{ url_for('shop.news') }}">Nouveautés</a></li><li><a href="{{ url_for('shop.promotions') }}">Promotions</a></li>
-      <li><a href="{{ url_for('account.home') }}">Mon compte</a></li></ul></div>
-    <div><h3>Informations</h3><ul>
+      <li><a href="{{ url_for('account.home') }}">Mon compte</a></li>
       <li><a href="{{ url_for('shop.page', slug='cgv') }}">Conditions générales de vente</a></li>
-      <li><a href="{{ url_for('shop.page', slug='confidentialite') }}">Politique de confidentialité</a></li>
+      <li><a href="{{ url_for('shop.page', slug='confidentialite') }}">Confidentialité</a></li>
       <li><a href="{{ url_for('shop.page', slug='livraison-retours') }}">Livraison et retours</a></li></ul></div>
-    <div><h3>Contact</h3><ul class="footer__contact">
+    <div><h3>Nous joindre</h3><ul class="footer__contact">
       {% if site.phone %}<li>{{ icon('phone', 18) }}<a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></li>{% endif %}
       {% if wa_enabled %}<li>{{ icon('whatsapp', 18) }}<a href="{{ wa_float }}" target="_blank" rel="noopener">WhatsApp</a></li>{% endif %}
       {% if site.email %}<li>{{ icon('mail', 18) }}<a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
-      {% if site.address %}<li>{{ icon('pin', 18) }}<span>{{ site.address }}</span></li>{% endif %}
       {% if site.instagram_url %}<li>{{ icon('instagram', 18) }}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener">{{ site.instagram_handle }}</a></li>{% endif %}
       <li>{{ icon('chat', 18) }}<a href="{{ url_for('shop.contact') }}">Nous écrire</a></li></ul></div>
   </div>
-  <p class="footer__word" aria-hidden="true">R&amp;S</p>
   <div class="footer__bottom"><span>© {{ now_year }} {{ site.site_name }}. Tous droits réservés.</span><span>{{ site.city }}</span></div>
 </footer>
 

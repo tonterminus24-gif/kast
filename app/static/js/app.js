@@ -51,6 +51,25 @@
   var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
+  /* ---------- Index des collections : l'image suit le survol ---------- */
+  var idxImg = $('#index-img'), idxLabel = $('#index-label');
+  if (idxImg) {
+    var swapTimer;
+    var showIndex = function (a) {
+      var src = a.getAttribute('data-index-img');
+      if (!src || idxImg.getAttribute('src') === src) return;
+      clearTimeout(swapTimer); idxImg.classList.add('is-swap');
+      swapTimer = setTimeout(function () {
+        idxImg.src = src; if (idxLabel) idxLabel.textContent = a.getAttribute('data-index-label') || '';
+        idxImg.classList.remove('is-swap');
+      }, reduce ? 0 : 220);
+    };
+    $$('.index__item').forEach(function (a) {
+      a.addEventListener('mouseenter', function () { showIndex(a); });
+      a.addEventListener('focus', function () { showIndex(a); });
+    });
+  }
+
   /* ---------- Révélation au défilement ---------- */
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
     var batch = 0;
