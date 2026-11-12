@@ -37,7 +37,7 @@
   <div class="header__inner">
     <a class="brand" href="{{ url_for('shop.home') }}" aria-label="{{ site.site_name }} — accueil">
       {% if site.logo %}<img src="{{ img(site.logo, site.site_name, thumb=True) }}" alt="{{ site.site_name }}" height="40">
-      {% else %}<span class="brand__mark">R&amp;S</span><span class="brand__name">BOUTIQUES</span>{% endif %}
+      {% else %}<img class="brand__logo" src="{{ url_for('static', filename='img/logo-dark.png') }}" alt="{{ site.site_name }}" width="343" height="213">{% endif %}
     </a>
     <nav class="nav" aria-label="Navigation principale">
       <a href="{{ url_for('shop.home') }}" {% if request.endpoint == 'shop.home' %}aria-current="page"{% endif %}>Accueil</a>
@@ -85,7 +85,7 @@
 <footer class="footer">
   <div class="footer__top">
     <div class="footer__about">
-      <a class="brand brand--light" href="{{ url_for('shop.home') }}">{% if site.logo %}<img src="{{ img(site.logo, site.site_name, thumb=True) }}" alt="{{ site.site_name }}" height="40">{% else %}<span class="brand__mark">R&amp;S</span>{% endif %}</a>
+      <a class="brand brand--light" href="{{ url_for('shop.home') }}">{% if site.logo %}<img src="{{ img(site.logo, site.site_name, thumb=True) }}" alt="{{ site.site_name }}" height="40">{% else %}<img class="brand__logo" src="{{ url_for('static', filename='img/logo-light.png') }}" alt="{{ site.site_name }}" width="343" height="213">{% endif %}</a>
       <p>{{ site.about_text }}</p>
       <div class="footer__social">
         {% if site.instagram_url %}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram">{{ icon('instagram') }}</a>{% endif %}

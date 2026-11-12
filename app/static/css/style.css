@@ -558,3 +558,7 @@ a.contact__item:hover{padding-left:12px;color:var(--accent)}
   .cat:nth-child(3n+3){grid-column:span 3;margin-top:30px}
 }
 @media(min-width:900px){.hero__inset{bottom:14%}.hero__inset span b:first-child{max-width:60%}}
+/* Logo officiel */
+.brand .brand__logo{height:54px;width:auto}
+.footer__about .brand .brand__logo{height:96px}
+@media(max-width:899px){.brand .brand__logo{height:44px}}
