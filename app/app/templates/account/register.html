@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Créer un compte | {{ site.site_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% macro err(name) %}{% if errors.get(name) %}<span class="field-error">{{ errors[name] }}</span>{% endif %}{% endmacro %}
+{% block content %}
+<section class="auth">
+  <h1>Créer un compte</h1>
+  <form method="post" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>Nom et prénom</span><input name="name" value="{{ form.name }}" required autocomplete="name" maxlength="100">{{ err('name') }}</label>
+    <label class="field"><span>E-mail</span><input type="email" name="email" value="{{ form.email }}" required autocomplete="email" maxlength="120">{{ err('email') }}</label>
+    <label class="field"><span>Téléphone</span><input type="tel" name="phone" value="{{ form.phone }}" autocomplete="tel" maxlength="30"></label>
+    <label class="field"><span>Mot de passe (8 caractères minimum)</span><input type="password" name="password" required minlength="8" autocomplete="new-password">{{ err('password') }}</label>
+    <button class="btn btn--block" type="submit"><span>Créer mon compte</span>{{ icon('arrow', 18) }}</button>
+  </form>
+  <p class="auth__alt">Déjà inscrit ? <a href="{{ url_for('account.login') }}">Se connecter</a></p>
+</section>
+{% endblock %}

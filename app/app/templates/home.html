@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block body_class %}is-home{% endblock %}
+
+{% block content %}
+{% set words = (site.hero_title or site.site_name).split(' ') %}
+<section class="hero">
+  <div class="hero__text">
+    <p class="kicker" data-hero-item>{{ site.tagline }}</p>
+    <h1 data-hero-item>{{ words[:-1]|join(' ') }} <em>{{ words[-1] }}</em></h1>
+    <p class="hero__lead" data-hero-item>{{ site.hero_text }}</p>
+    <div class="hero__cta" data-hero-item>
+      <a class="btn" href="{{ url_for('shop.shop') }}"><span>Découvrir la boutique</span>{{ icon('arrow', 16) }}</a>
+      <a class="link-arrow" href="{{ url_for('shop.news') }}"><span>Les nouveautés</span>{{ icon('arrow', 14) }}</a>
+    </div>
+    <ul class="hero__meta" data-hero-item>
+      {% if site.address %}<li><strong>Boutiques</strong>{{ site.address }}</li>{% endif %}
+      {% if site.opening_hours %}<li><strong>Horaires</strong>{{ site.opening_hours }}</li>{% endif %}
+    </ul>
+  </div>
+  <figure class="hero__visual" data-hero-visual>
+    <div class="hero__plate" aria-hidden="true"></div>
+    <div class="hero__photo"><img src="{{ img(site.hero_image, site.site_name) }}" alt="{{ site.site_name }}" fetchpriority="high" width="960" height="1200"></div>
+    <figcaption class="hero__tag">{{ site.instagram_handle or site.site_name }}</figcaption>
+    <span class="hero__vert" aria-hidden="true">{{ site.city }}</span>
+    {% if popular %}{% set hp = popular[0] %}
+    <a class="hero__inset" href="{{ url_for('shop.product', slug=hp.slug) }}" aria-label="{{ hp.name }}">
+      <img src="{{ img(hp.image, hp.name, thumb=True) }}" alt="" loading="lazy" width="400" height="500">
+      <span><b>{{ hp.name }}</b><b>{{ hp.eff_price | money }}</b></span>
+    </a>{% endif %}
+  </figure>
+</section>
+
+<section class="facts" aria-label="Informations pratiques">
+  <div class="facts__row">
+    <div><span class="eyebrow">Nos boutiques</span><p>{{ site.address or site.city }}</p></div>
+    <div><span class="eyebrow">Horaires</span><p>{{ site.opening_hours or '—' }}</p></div>
+    <div><span class="eyebrow">Commander</span><p>{% if wa_enabled %}En ligne ou sur WhatsApp{% else %}En ligne, simplement{% endif %}</p></div>
+    <div><span class="eyebrow">Livraison</span><p>Selon votre zone</p></div>
+  </div>
+</section>
+
+{% if banners %}
+<section class="section section--tight" aria-label="Offres">
+  <div class="banners">
+    {% for b in banners %}
+    <a class="banner" href="{{ b.link or url_for('shop.promotions') }}" data-reveal>
+      <img src="{{ img(b.image, b.title) }}" alt="" loading="lazy" decoding="async">
+      <span class="banner__txt"><strong>{{ b.title }}</strong>{% if b.subtitle %}<em>{{ b.subtitle }}</em>{% endif %}{% if b.cta %}<span class="banner__cta">{{ b.cta }} {{ icon('arrow', 14) }}</span>{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if categories %}
+<section class="section" id="categories">
+  <header class="section__head" data-reveal><span class="eyebrow">Collections</span><h2>Choisissez votre <em>univers</em></h2></header>
+  <div class="index__layout">
+    <ol class="index__list" data-reveal>
+      {% for c in categories %}
+      <li><a class="index__item" href="{{ url_for('shop.category', slug=c.slug) }}" data-index-img="{{ img(c.cover, c.name) }}" data-index-label="{{ c.name }}">
+        <span class="index__num">{{ '%02d' % loop.index }}</span>
+        <span class="index__name">{{ c.name }}</span>
+        <span class="index__count">{{ c.n }} pièce{{ 's' if c.n > 1 }}</span>
+        <img class="index__thumb" src="{{ img(c.cover, c.name, thumb=True) }}" alt="" loading="lazy" width="640" height="360">
+      </a></li>
+      {% endfor %}
+    </ol>
+    <figure class="index__figure" data-reveal aria-hidden="true">
+      <div><img id="index-img" src="{{ img(categories[0].cover, categories[0].name) }}" alt="" loading="lazy" width="800" height="1000"></div>
+      <figcaption id="index-label">{{ categories[0].name }}</figcaption>
+    </figure>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" style="padding-top:0">
+  <header class="section__head section__head--row" data-reveal>
+    <div><span class="eyebrow">Derniers arrivages</span><h2>Les <em>nouveautés</em></h2></div>
+    <a class="link-arrow" href="{{ url_for('shop.news') }}">Toutes les nouveautés {{ icon('arrow', 14) }}</a>
+  </header>
+  <div class="stagger">{% with products=newest[:6] %}{% include '_cards.html' %}{% endwith %}</div>
+</section>
+
+{% if popular %}
+<section class="section section--tint">
+  <header class="section__head" data-reveal><span class="eyebrow">Meilleures ventes</span><h2>Les <em>incontournables</em></h2></header>
+  <div class="classics">
+    {% set f = popular[0] %}
+    <article class="classic" data-reveal>
+      <a class="classic__img" href="{{ url_for('shop.product', slug=f.slug) }}" aria-label="{{ f.name }}">
+        <img src="{{ img(f.image, f.name) }}" alt="{{ f.name }}" loading="lazy" width="800" height="1000">
+        <span class="classic__rank">N°1</span>
+      </a>
+      <div>
+        {% if f.category_name %}<span class="eyebrow">{{ f.category_name }}</span>{% endif %}
+        <h3>{{ f.name }}</h3>
+        <p class="price price--lg"><span class="price__now">{{ f.eff_price | money }}</span>{% if f.on_sale %}<s class="price__old">{{ f.price | money }}</s>{% endif %}</p>
+        {% if f.short_desc %}<p class="classic__desc">{{ f.short_desc }}</p>{% endif %}
+        <div class="classic__cta">
+          {% if f.in_stock and not f.variant_values %}<button class="btn" type="button" data-add="{{ f.id }}" data-name="{{ f.name }}">{{ icon('bag', 16) }}<span>Ajouter au panier</span></button>
+          {% endif %}
+          <a class="link-arrow" href="{{ url_for('shop.product', slug=f.slug) }}">Voir la fiche {{ icon('arrow', 14) }}</a>
+        </div>
+      </div>
+    </article>
+    <ol class="rank" data-reveal>
+      {% for p in popular[1:5] %}
+      <li>
+        <a class="rank__img" href="{{ url_for('shop.product', slug=p.slug) }}" tabindex="-1" aria-hidden="true"><img src="{{ img(p.image, p.name, thumb=True) }}" alt="" loading="lazy" width="128" height="160"></a>
+        <a class="rank__name" href="{{ url_for('shop.product', slug=p.slug) }}">{{ p.name }}{% if p.category_name %}<small>{{ p.category_name }}</small>{% endif %}</a>
+        <span class="rank__price">{{ p.eff_price | money }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{% if promos %}
+<section class="section promo">
+  <div class="promo__in">
+    <div class="promo__intro" data-reveal>
+      <span class="eyebrow">Promotions</span>
+      <h2>{{ site.promo_headline }}</h2>
+      <p class="promo__lead">Des pièces à prix réduit, tant que le stock le permet.</p>
+      <a class="link-arrow" href="{{ url_for('shop.promotions') }}">Toutes les promotions {{ icon('arrow', 14) }}</a>
+    </div>
+    <div class="grid">{% with products=promos %}{% include '_cards.html' %}{% endwith %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<section class="section" id="avis">
+  <header class="section__head" data-reveal><span class="eyebrow">Avis clientes</span><h2>Elles en <em>parlent</em></h2></header>
+  <div class="voices">
+    {% for t in testimonials %}
+    <figure class="voice{{ ' voice--lead' if loop.first }}" data-reveal>
+      <blockquote>{{ t.body }}</blockquote>
+      <figcaption>{{ t.name }}{% if t.city %} <span>· {{ t.city }}</span>{% endif %}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section social" id="instagram">
+  <header class="social__head section__head--row" data-reveal>
+    <div><span class="eyebrow">Instagram</span><h2>{{ site.instagram_handle or 'Suivez-nous' }}</h2></div>
+    {% if site.instagram_url %}<a class="link-arrow" href="{{ site.instagram_url }}" target="_blank" rel="noopener">Suivre le compte {{ icon('arrow', 14) }}</a>{% endif %}
+  </header>
+  {% if posts %}
+  <div class="social__grid">
+    {% for ps in posts[:5] %}
+    <a href="{{ ps.url or site.instagram_url or '#' }}" target="_blank" rel="noopener" data-reveal aria-label="{{ ps.caption or 'Publication Instagram' }}">
+      <img src="{{ img(ps.image, ps.caption or 'Instagram') }}" alt="{{ ps.caption }}" loading="lazy" decoding="async" width="600" height="600">
+      <span class="social__over">{{ ps.caption or 'Voir sur Instagram' }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="social__empty" data-reveal>
+    <p>Retrouvez nos publications, nouveautés et offres du moment sur notre compte Instagram officiel.</p>
+    {% if site.instagram_url %}<a class="btn" href="{{ site.instagram_url }}" target="_blank" rel="noopener"><span>Voir {{ site.instagram_handle }}</span></a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

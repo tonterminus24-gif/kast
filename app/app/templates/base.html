@@ -1,0 +1,148 @@
+{% from '_icons.html' import icon %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{{ site.site_name }} — {{ site.tagline }}{% endblock %}</title>
+<meta name="description" content="{% block meta_desc %}{{ site.seo_description }}{% endblock %}">
+{% if noindex %}<meta name="robots" content="noindex, follow">{% endif %}
+<link rel="canonical" href="{{ base_url }}{{ request.path }}">
+<meta name="theme-color" content="{{ site.color_bg }}">
+<meta property="og:site_name" content="{{ site.site_name }}">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:title" content="{{ self.title() | striptags | trim }}">
+<meta property="og:description" content="{{ self.meta_desc() | trim }}">
+<meta property="og:url" content="{{ base_url }}{{ request.path }}">
+<meta property="og:image" content="{% block og_image %}{{ base_url }}{{ img(site.hero_image, site.site_name) }}{% endblock %}">
+<meta property="og:locale" content="fr_CI">
+<meta name="twitter:card" content="summary_large_image">
+<script src="{{ static_v('js/boot.js') }}"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315120f'/%3E%3Ctext x='16' y='21' font-size='14' text-anchor='middle' fill='%23f5f0e8' font-family='Georgia'%3ER%26S%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{{ static_v('css/style.css') }}">
+<style>:root{--ink:{{ site.color_primary }};--accent:{{ site.color_accent }};--bg:{{ site.color_bg }}}</style>
+{% if ld %}<script type="application/ld+json">{{ ld | tojson }}</script>{% endif %}
+{% block head %}{% endblock %}
+</head>
+<body data-csrf="{{ csrf_token() }}" class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main">Aller au contenu</a>
+
+{% if site.demo_mode == '1' %}
+<div class="notice" role="note">Catalogue en préparation : les prix affichés sont provisoires.</div>
+{% endif %}
+
+<header class="header" id="header">
+  <div class="header__inner">
+    <a class="brand" href="{{ url_for('shop.home') }}" aria-label="{{ site.site_name }} — accueil">
+      {% if site.logo %}<img src="{{ img(site.logo, site.site_name, thumb=True) }}" alt="{{ site.site_name }}" height="40">
+      {% else %}<img class="brand__logo" src="{{ url_for('static', filename='img/logo-dark.png') }}" alt="{{ site.site_name }}" width="686" height="201">{% endif %}
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="{{ url_for('shop.home') }}" {% if request.endpoint == 'shop.home' %}aria-current="page"{% endif %}>Accueil</a>
+      <a href="{{ url_for('shop.shop') }}" {% if request.endpoint in ('shop.shop','shop.product') %}aria-current="page"{% endif %}>Boutique</a>
+      <div class="nav__drop">
+        <a href="{{ url_for('shop.categories') }}" {% if request.endpoint in ('shop.categories','shop.category') %}aria-current="page"{% endif %}>Catégories</a>
+        {% if nav_categories %}<div class="nav__menu">{% for c in nav_categories %}<a href="{{ url_for('shop.category', slug=c.slug) }}">{{ c.name }}</a>{% endfor %}</div>{% endif %}
+      </div>
+      <a href="{{ url_for('shop.news') }}" {% if request.endpoint == 'shop.news' %}aria-current="page"{% endif %}>Nouveautés</a>
+      <a href="{{ url_for('shop.promotions') }}" {% if request.endpoint == 'shop.promotions' %}aria-current="page"{% endif %}>Promotions</a>
+      <a href="{{ url_for('shop.contact') }}" {% if request.endpoint == 'shop.contact' %}aria-current="page"{% endif %}>Contact</a>
+    </nav>
+    <div class="header__actions">
+      <button class="icon-btn" type="button" data-search-open aria-label="Rechercher">{{ icon('search') }}</button>
+      <a class="icon-btn header__account" href="{{ url_for('account.home') }}" aria-label="{{ 'Mon compte (' ~ customer_name ~ ')' if customer_name else 'Mon compte' }}">{{ icon('user') }}</a>
+      <a class="icon-btn cart-btn" href="{{ url_for('shop.cart') }}" data-cart-open aria-label="Panier">{{ icon('bag') }}<span class="cart-btn__label">Panier</span><span class="cart-count" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <div class="mobile-menu__top"><span class="brand__mark">KAST</span><button class="icon-btn" type="button" data-menu-close aria-label="Fermer le menu">{{ icon('close') }}</button></div>
+  <nav class="mobile-menu__nav" aria-label="Menu mobile">
+    <a href="{{ url_for('shop.home') }}">Accueil</a>
+    <a href="{{ url_for('shop.shop') }}">Boutique</a>
+    <a href="{{ url_for('shop.categories') }}">Catégories</a>
+    <a href="{{ url_for('shop.news') }}">Nouveautés</a>
+    <a href="{{ url_for('shop.promotions') }}">Promotions</a>
+    <a href="{{ url_for('shop.contact') }}">Contact</a>
+    <a href="{{ url_for('account.home') }}">{{ 'Mon compte' if customer_name else 'Connexion / Compte' }}</a>
+  </nav>
+  <div class="mobile-menu__foot">
+    {% if wa_enabled %}<a class="btn btn--wa" href="{{ wa_float }}" target="_blank" rel="noopener">{{ icon('whatsapp', 20) }} WhatsApp</a>{% endif %}
+    {% if site.instagram_url %}<a class="btn btn--ghost" href="{{ site.instagram_url }}" target="_blank" rel="noopener">{{ icon('instagram', 20) }} Instagram</a>{% endif %}
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
+  <div class="flashes" role="status">{% for cat, m in msgs %}<p class="flash flash--{{ cat }}">{{ m }}</p>{% endfor %}</div>
+  {% endif %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="footer__top">
+    <div class="footer__about">
+      <a class="brand brand--light" href="{{ url_for('shop.home') }}">{% if site.logo %}<img src="{{ img(site.logo, site.site_name, thumb=True) }}" alt="{{ site.site_name }}" height="40">{% else %}<img class="brand__logo" src="{{ url_for('static', filename='img/logo-light.png') }}" alt="{{ site.site_name }}" width="686" height="201">{% endif %}</a>
+      <p>{{ site.about_text }}</p>
+      <div class="footer__social">
+        {% if site.instagram_url %}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram">{{ icon('instagram') }}</a>{% endif %}
+        {% if site.facebook_url %}<a href="{{ site.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook">{{ icon('facebook') }}</a>{% endif %}
+        {% if wa_enabled %}<a href="{{ wa_float }}" target="_blank" rel="noopener" aria-label="WhatsApp">{{ icon('whatsapp') }}</a>{% endif %}
+      </div>
+    </div>
+    <div><h3>Nos boutiques</h3>
+      <ul>{% for place in (site.address or '').split('·') if place.strip() %}<li>{{ place.strip() }}</li>{% else %}<li>{{ site.city }}</li>{% endfor %}</ul>
+      {% if site.opening_hours %}<p class="footer__hours">{{ site.opening_hours }}</p>{% endif %}</div>
+    <div><h3>Boutique en ligne</h3><ul>
+      <li><a href="{{ url_for('shop.shop') }}">Toute la boutique</a></li><li><a href="{{ url_for('shop.categories') }}">Collections</a></li>
+      <li><a href="{{ url_for('shop.news') }}">Nouveautés</a></li><li><a href="{{ url_for('shop.promotions') }}">Promotions</a></li>
+      <li><a href="{{ url_for('account.home') }}">Mon compte</a></li>
+      <li><a href="{{ url_for('shop.page', slug='cgv') }}">Conditions générales de vente</a></li>
+      <li><a href="{{ url_for('shop.page', slug='confidentialite') }}">Confidentialité</a></li>
+      <li><a href="{{ url_for('shop.page', slug='livraison-retours') }}">Livraison et retours</a></li></ul></div>
+    <div><h3>Nous joindre</h3><ul class="footer__contact">
+      {% if site.phone %}<li>{{ icon('phone', 18) }}<a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></li>{% endif %}
+      {% if wa_enabled %}<li>{{ icon('whatsapp', 18) }}<a href="{{ wa_float }}" target="_blank" rel="noopener">WhatsApp</a></li>{% endif %}
+      {% if site.email %}<li>{{ icon('mail', 18) }}<a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+      {% if site.instagram_url %}<li>{{ icon('instagram', 18) }}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener">{{ site.instagram_handle }}</a></li>{% endif %}
+      <li>{{ icon('chat', 18) }}<a href="{{ url_for('shop.contact') }}">Nous écrire</a></li></ul></div>
+  </div>
+  <div class="footer__bottom"><span>© {{ now_year }} {{ site.site_name }}. Tous droits réservés.</span><span>{{ site.city }}</span></div>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="drawer" id="cart-drawer" aria-label="Panier" aria-hidden="true" tabindex="-1">
+  <div class="drawer__head"><h2>Votre panier</h2><button class="icon-btn" type="button" data-drawer-close aria-label="Fermer le panier">{{ icon('close') }}</button></div>
+  <div class="drawer__body" id="drawer-body"></div>
+  <div class="drawer__foot" id="drawer-foot"></div>
+</aside>
+
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="Recherche" hidden>
+  <div class="search-modal__box">
+    <form action="{{ url_for('shop.shop') }}" method="get" class="search-modal__form" role="search">
+      {{ icon('search') }}<input type="search" name="q" id="search-input" placeholder="Rechercher un produit…" autocomplete="off" maxlength="80" aria-label="Rechercher un produit">
+      <button class="icon-btn" type="button" data-search-close aria-label="Fermer la recherche">{{ icon('close') }}</button>
+    </form>
+    <ul class="search-results" id="search-results" aria-live="polite"></ul>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Navigation mobile">
+  <a href="{{ url_for('shop.home') }}" {% if request.endpoint == 'shop.home' %}aria-current="page"{% endif %}>{{ icon('home', 22) }}<span>Accueil</span></a>
+  <a href="{{ url_for('shop.shop') }}" {% if request.endpoint in ('shop.shop','shop.product','shop.news','shop.promotions') %}aria-current="page"{% endif %}>{{ icon('grid', 22) }}<span>Boutique</span></a>
+  <a href="{{ url_for('shop.categories') }}" {% if request.endpoint in ('shop.categories','shop.category') %}aria-current="page"{% endif %}>{{ icon('tag', 22) }}<span>Univers</span></a>
+  <button type="button" data-menu-open aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">{{ icon('menu', 22) }}<span>Menu</span></button>
+</nav>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+{% if wa_enabled %}<a class="wa-float" href="{{ wa_float }}" target="_blank" rel="noopener" aria-label="Discuter sur WhatsApp">{{ icon('whatsapp', 26) }}</a>{% endif %}
+
+<script src="{{ static_v('js/app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

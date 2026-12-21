@@ -1,0 +1,43 @@
+{% extends 'admin/base.html' %}
+{% block heading %}Commande {{ o.ref }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.orders') }}">← Toutes les commandes</a>{% if o.is_test %} <span class="pill">COMMANDE DE TEST</span>{% endif %}</p>
+<div class="cols">
+  <section class="panel"><h2>Client</h2>
+    <p><strong>{{ o.name }}</strong><br>{{ o.phone }}<br>{{ o.address }}<br>{{ o.city }}{% if o.zone_name %} · {{ o.zone_name }}{% endif %}</p>
+    <p class="actions"><a class="btn btn--ghost btn--sm" href="tel:{{ o.phone|replace(' ', '') }}">Appeler</a>
+      {% if wa %}<a class="btn btn--ghost btn--sm" href="{{ wa }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}</p>
+    {% if o.note %}<p><strong>Note du client :</strong><br>{{ o.note }}</p>{% endif %}
+    <p class="muted">Passée le {{ o.created_at | fmt_date }}</p>
+  </section>
+  <section class="panel"><h2>Gestion</h2>
+    <form method="post" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="status">
+      <label>Statut<select name="status">{% for k, l in STATUSES %}<option value="{{ k }}" {{ 'selected' if o.status == k }}>{{ l }}</option>{% endfor %}</select></label>
+      <label>Note (facultatif)<input name="note" maxlength="300" placeholder="Ex. livreur : Koffi"></label>
+      <button class="btn btn--sm" type="submit">Mettre à jour</button></form>
+    <form method="post" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="payment">
+      <label>Paiement ({{ o.payment_method }})<select name="payment_status">{% for k, l in PAYMENT_STATUS.items() %}<option value="{{ k }}" {{ 'selected' if o.payment_status == k }}>{{ l }}</option>{% endfor %}</select></label>
+      <button class="btn btn--sm" type="submit">Mettre à jour</button></form>
+    <form method="post" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="fee">
+      <label>Frais de livraison ({{ site.currency }}) {% if not o.fee_confirmed %}<strong class="warn">à confirmer</strong>{% endif %}<input name="fee" type="number" min="0" step="100" value="{{ o.delivery_fee if o.fee_confirmed else '' }}"></label>
+      <button class="btn btn--sm" type="submit">Confirmer</button></form>
+  </section>
+</div>
+<section class="panel"><h2>Articles</h2>
+  <table class="table"><thead><tr><th>Produit</th><th class="num">Prix</th><th class="num">Qté</th><th class="num">Total</th></tr></thead><tbody>
+  {% for i in items %}<tr><td>{{ i.name }}{% if i.variant %} <small class="muted">({{ i.variant }})</small>{% endif %}</td><td class="num">{{ i.unit_price | money }}</td><td class="num">{{ i.qty }}</td><td class="num">{{ (i.unit_price * i.qty) | money }}</td></tr>{% endfor %}
+  </tbody><tfoot>
+    <tr><td colspan="3">Sous-total</td><td class="num">{{ o.subtotal | money }}</td></tr>
+    {% if o.discount_amount %}<tr><td colspan="3">Réduction ({{ o.discount_code }})</td><td class="num">−{{ o.discount_amount | money }}</td></tr>{% endif %}
+    <tr><td colspan="3">Livraison</td><td class="num">{% if o.fee_confirmed %}{{ o.delivery_fee | money }}{% else %}à confirmer{% endif %}</td></tr>
+    <tr class="is-total"><td colspan="3">Total</td><td class="num">{{ o.total | money }}</td></tr></tfoot></table>
+</section>
+<div class="cols">
+  <section class="panel"><h2>Historique</h2><ul class="timeline">
+    {% for e in events %}<li><strong>{{ e.label }}</strong>{% if e.note %} — {{ e.note }}{% endif %}<small>{{ e.created_at | fmt_date }}</small></li>{% endfor %}</ul></section>
+  <section class="panel"><h2>Note interne</h2>
+    <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="note">
+      <textarea name="note" rows="4" maxlength="500">{{ o.note }}</textarea><button class="btn btn--sm" type="submit">Enregistrer</button></form>
+    <p class="muted">Cette note remplace la note du client affichée ci-dessus.</p></section>
+</div>
+{% endblock %}

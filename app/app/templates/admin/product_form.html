@@ -1,0 +1,38 @@
+{% extends 'admin/base.html' %}
+{% block heading %}{{ 'Modifier le produit' if p else 'Nouveau produit' }}{% endblock %}
+{% macro err(n) %}{% if errors.get(n) %}<span class="field-error">{{ errors[n] }}</span>{% endif %}{% endmacro %}
+{% block content %}
+<form class="card-form" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="grid2">
+    <label>Nom du produit *<input name="name" value="{{ data.name or '' }}" required maxlength="150">{{ err('name') }}</label>
+    <label>Catégorie<select name="category_id"><option value="">— Aucune —</option>{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if data.category_id == c.id }}>{{ c.name }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Résumé (une phrase)<input name="short_desc" value="{{ data.short_desc or '' }}" maxlength="300"></label>
+  <label>Description détaillée<textarea name="description" rows="6" maxlength="6000">{{ data.description or '' }}</textarea></label>
+  <div class="grid3">
+    <label>Prix ({{ site.currency }}) *<input name="price" type="number" min="0" step="100" value="{{ data.price if data.price is not none else '' }}" required>{{ err('price') }}</label>
+    <label>Prix promotionnel<input name="promo_price" type="number" min="0" step="100" value="{{ data.promo_price or '' }}" placeholder="Vide = pas de promo">{{ err('promo_price') }}</label>
+    <label>Stock<input name="stock" type="number" min="0" value="{{ data.stock or 0 }}"></label>
+  </div>
+  <div class="grid2">
+    <label>Nom de la variante (ex. Taille, Couleur)<input name="variant_label" value="{{ data.variant_label or '' }}" maxlength="40"></label>
+    <label>Valeurs séparées par des virgules<input name="variant_values" value="{{ data.variant_values or '' }}" placeholder="S,M,L,XL" maxlength="400"></label>
+  </div>
+  <div class="checks">
+    <label class="check"><input type="checkbox" name="active" {{ 'checked' if data.active }}> En ligne</label>
+    <label class="check"><input type="checkbox" name="track_stock" {{ 'checked' if data.track_stock }}> Suivre le stock</label>
+    <label class="check"><input type="checkbox" name="featured" {{ 'checked' if data.featured }}> Mettre en avant (produits populaires)</label>
+    <label class="check"><input type="checkbox" name="is_new" {{ 'checked' if data.is_new }}> Badge « Nouveau »</label>
+  </div>
+
+  <fieldset><legend>Photographies</legend>
+    {% if imgs %}<div class="imgs">{% for i in imgs %}
+      <figure><img src="{{ img(i.path, '', thumb=True) }}" alt="" width="110" height="138"><label class="check"><input type="checkbox" name="delete_image" value="{{ i.id }}"> Supprimer</label>{% if loop.first %}<figcaption>Photo principale</figcaption>{% endif %}</figure>{% endfor %}</div>{% endif %}
+    <label>Ajouter des photos (JPEG, PNG, WebP — plusieurs possibles)<input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>{{ err('images') }}
+    <p class="muted">Les images sont automatiquement redimensionnées et optimisées (WebP). La première est la photo principale.</p>
+  </fieldset>
+  <div class="form-actions"><button class="btn" type="submit">Enregistrer</button><a class="btn btn--ghost" href="{{ url_for('admin.products') }}">Retour à la liste</a>
+    {% if p %}<a class="btn btn--ghost" href="{{ url_for('shop.product', slug=p.slug) }}" target="_blank" rel="noopener">Voir sur le site ↗</a>{% endif %}</div>
+</form>
+{% endblock %}

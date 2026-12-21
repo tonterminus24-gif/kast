@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}{{ p.name }} | {{ site.site_name }}{% endblock %}
+{% block meta_desc %}{{ (p.short_desc or p.description)[:155] or (p.name ~ ' — ' ~ (p.eff_price|money) ~ ' chez ' ~ site.site_name) }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_image %}{% set oi = img(images[0] if images else '', p.name) %}{{ oi if oi.startswith('http') else base_url ~ oi }}{% endblock %}
+
+{% block content %}
+<article class="product" data-product="{{ p.id }}">
+  <nav class="crumbs product__crumbs" aria-label="Fil d'Ariane"><a href="{{ url_for('shop.home') }}">Accueil</a><span>/</span><a href="{{ url_for('shop.shop') }}">Boutique</a>
+    {% if p.category_name %}<span>/</span><a href="{{ url_for('shop.category', slug=p.category_slug) }}">{{ p.category_name }}</a>{% endif %}<span>/</span><span aria-current="page">{{ p.name }}</span></nav>
+
+  <div class="product__layout">
+    <div class="gallery" data-gallery>
+      <div class="gallery__main">
+        {% set list = images if images else [''] %}
+        <img id="gallery-main" src="{{ img(list[0], p.name) }}" alt="{{ p.name }}" width="800" height="1000" fetchpriority="high">
+        <span class="card__badges">{% if p.on_sale %}<span class="badge badge--sale">−{{ ((p.price - p.eff_price) * 100 // p.price) }}%</span>{% endif %}{% if p.is_new %}<span class="badge">Nouveau</span>{% endif %}</span>
+      </div>
+      {% if images|length > 1 %}
+      <ul class="gallery__thumbs">
+        {% for i in images %}<li><button type="button" class="{{ 'is-active' if loop.first }}" data-full="{{ img(i, p.name) }}" aria-label="Photo {{ loop.index }}"><img src="{{ img(i, p.name, thumb=True) }}" alt="" loading="lazy" width="120" height="150"></button></li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+
+    <div class="product__info">
+      {% if p.category_name %}<p class="eyebrow">{{ p.category_name }}</p>{% endif %}
+      <h1>{{ p.name }}</h1>
+      <p class="price price--lg"><span class="price__now">{{ p.eff_price | money }}</span>{% if p.on_sale %}<s class="price__old">{{ p.price | money }}</s>{% endif %}</p>
+      <p class="card__stock {{ 'is-out' if not p.in_stock else ('is-low' if p.track_stock and p.stock <= 3 else '') }}">
+        {% if not p.in_stock %}Indisponible actuellement{% elif p.track_stock and p.stock <= 3 %}Plus que {{ p.stock }} en stock{% else %}Disponible{% endif %}</p>
+      {% if p.short_desc %}<p class="product__short">{{ p.short_desc }}</p>{% endif %}
+
+      <form class="buy" id="buy-form" novalidate>
+        {% if variants %}
+        <fieldset class="variants"><legend>{{ p.variant_label or 'Option' }}</legend>
+          {% for v in variants %}<label class="chip"><input type="radio" name="variant" value="{{ v }}" {{ 'required' }}><span>{{ v }}</span></label>{% endfor %}
+        </fieldset>
+        <p class="field-error" id="variant-error" hidden>Veuillez choisir une option.</p>
+        {% endif %}
+        <div class="buy__row">
+          <div class="qty" data-qty>
+            <button type="button" data-qty-minus aria-label="Diminuer la quantité">{{ icon('minus', 16) }}</button>
+            <input type="number" id="qty" name="qty" value="1" min="1" max="{{ p.stock if p.track_stock else 20 }}" inputmode="numeric" aria-label="Quantité">
+            <button type="button" data-qty-plus aria-label="Augmenter la quantité">{{ icon('plus', 16) }}</button>
+          </div>
+          <button class="btn btn--grow" type="submit" {{ 'disabled' if not p.in_stock }}>{{ icon('bag', 18) }}<span>{{ 'Ajouter au panier' if p.in_stock else 'Indisponible' }}</span></button>
+        </div>
+        {% if wa_enabled %}
+        <a class="btn btn--wa btn--block" id="wa-order" href="{{ wa_float.split('?')[0] }}?text={{ quote(wa_text) }}" target="_blank" rel="noopener" data-wa-base="{{ wa_float.split('?')[0] }}" data-wa-text="{{ wa_text }}" data-wa-label="{{ p.variant_label or 'Option' }}">{{ icon('whatsapp', 20) }}<span>Commander sur WhatsApp</span></a>
+        {% endif %}
+      </form>
+
+      {% if p.description %}
+      <div class="product__desc"><h2>Description</h2><div>{{ p.description | paragraphs }}</div></div>
+      {% endif %}
+      <ul class="product__assure">
+        <li>{{ icon('shield', 18) }}Commande sécurisée</li>
+        <li>{{ icon('truck', 18) }}Livraison selon votre zone</li>
+        {% if wa_enabled %}<li>{{ icon('chat', 18) }}Une question ? Écrivez-nous</li>{% endif %}
+      </ul>
+    </div>
+  </div>
+</article>
+
+{% if similar %}
+<section class="section section--tint">
+  <header class="section__head" data-reveal><p class="eyebrow">Pour compléter votre look</p><h2>Vous aimerez <em>aussi</em></h2></header>
+  <div class="grid grid--4">{% with products=similar %}{% include '_cards.html' %}{% endwith %}</div>
+</section>
+{% endif %}
+
+<div class="sticky-buy" id="sticky-buy" hidden>
+  <div><strong>{{ p.name }}</strong><span>{{ p.eff_price | money }}</span></div>
+  <button class="btn btn--sm" type="button" data-scroll-buy {{ 'disabled' if not p.in_stock }}><span>{{ 'Ajouter' if p.in_stock else 'Indisponible' }}</span></button>
+</div>
+{% endblock %}

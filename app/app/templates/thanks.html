@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Commande {{ order.ref }} | {{ site.site_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<section class="thanks">
+  <div class="thanks__badge">{{ icon('check', 34) }}</div>
+  <p class="eyebrow">Commande enregistrée</p>
+  <h1>Merci {{ order.name.split(' ')[0] }} !</h1>
+  <p class="thanks__ref">Référence : <strong>{{ order.ref }}</strong></p>
+  <p class="thanks__lead">Votre commande a bien été enregistrée. La boutique va vous contacter au <strong>{{ order.phone }}</strong> pour la confirmer.</p>
+
+  {% if order.is_test %}<p class="flash flash--info">Commande de test (mode démonstration) : elle ne sera pas traitée.</p>{% endif %}
+
+  <div class="thanks__grid">
+    <div class="panel"><h2>Récapitulatif</h2>
+      <ul class="summary__items">{% for it in items %}<li><span>{{ it.qty }} × {{ it.name }}{% if it.variant %} <small>({{ it.variant }})</small>{% endif %}</span><b>{{ (it.qty * it.unit_price) | money }}</b></li>{% endfor %}</ul>
+      <dl class="summary">
+        <div><dt>Sous-total</dt><dd>{{ order.subtotal | money }}</dd></div>
+        {% if order.discount_amount %}<div class="is-discount"><dt>Réduction ({{ order.discount_code }})</dt><dd>−{{ order.discount_amount | money }}</dd></div>{% endif %}
+        <div><dt>Livraison ({{ order.zone_name or order.city }})</dt><dd>{% if not order.fee_confirmed %}à confirmer{% elif order.delivery_fee %}{{ order.delivery_fee | money }}{% else %}offerte{% endif %}</dd></div>
+        <div class="is-total"><dt>Total{% if not order.fee_confirmed %} (hors livraison){% endif %}</dt><dd>{{ order.total | money }}</dd></div>
+      </dl>
+    </div>
+    <div class="panel"><h2>Livraison et paiement</h2>
+      <p><strong>{{ order.name }}</strong><br>{{ order.address }}<br>{{ order.city }}<br>{{ order.phone }}</p>
+      <p><strong>Paiement :</strong> {{ method.label if method else order.payment_method }}<br><span class="muted">{{ PAYMENT_STATUS[order.payment_status] }}</span></p>
+      {% if pay_number %}<p class="note">Pour régler par {{ method.label }}, envoyez <strong>{{ order.total | money }}</strong> au <strong>{{ pay_number }}</strong> en indiquant la référence <strong>{{ order.ref }}</strong>. Votre commande sera marquée « payée » après vérification par la boutique.</p>{% endif %}
+      <p><strong>Statut :</strong> {{ status_label }}</p>
+    </div>
+  </div>
+  <div class="thanks__actions">
+    {% if wa_link %}<a class="btn btn--wa" href="{{ wa_link }}" target="_blank" rel="noopener">{{ icon('whatsapp', 20) }}<span>Envoyer ma commande sur WhatsApp</span></a>{% endif %}
+    <a class="btn btn--ghost" href="{{ url_for('shop.shop') }}"><span>Continuer mes achats</span></a>
+  </div>
+</section>
+{% endblock %}

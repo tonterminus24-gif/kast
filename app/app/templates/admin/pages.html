@@ -1,0 +1,13 @@
+{% extends 'admin/base.html' %}
+{% block heading %}Pages légales et contenus{% endblock %}
+{% block content %}
+<p class="muted">Textes affichés dans le pied de page. Les modèles fournis sont provisoires : faites-les compléter et valider avant la mise en ligne.</p>
+{% for pg in pages %}
+<details class="panel row" {{ 'open' if loop.first }}>
+  <summary><strong>{{ pg.title }}</strong> <span class="muted">/page/{{ pg.slug }} · modifiée le {{ pg.updated_at | fmt_date }}</span></summary>
+  <form class="card-form" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="slug" value="{{ pg.slug }}">
+    <label>Titre<input name="title" value="{{ pg.title }}" maxlength="120"></label>
+    <label>Contenu (séparez les paragraphes par une ligne vide)<textarea name="body" rows="12" maxlength="20000">{{ pg.body }}</textarea></label>
+    <button class="btn" type="submit">Enregistrer</button></form>
+</details>{% endfor %}
+{% endblock %}

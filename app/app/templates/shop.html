@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}{{ title }}{% if page > 1 %} — page {{ page }}{% endif %} | {{ site.site_name }}{% endblock %}
+{% block meta_desc %}{{ intro or ('Découvrez ' ~ ('les produits ' ~ title if category else 'tous les produits') ~ ' de ' ~ site.site_name ~ '. Commandez en ligne.') }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <nav class="crumbs" aria-label="Fil d'Ariane"><a href="{{ url_for('shop.home') }}">Accueil</a><span>/</span>{% if category %}<a href="{{ url_for('shop.shop') }}">Boutique</a><span>/</span>{% endif %}<span aria-current="page">{{ title }}</span></nav>
+  <h1>{{ heading }}</h1>
+  {% if intro %}<p class="page-head__intro">{{ intro }}</p>{% endif %}
+</section>
+
+<section class="catalog">
+  <form class="filters" method="get" action="{{ url_for(endpoint, **url_kwargs) }}" id="filters">
+    <div class="filters__row">
+      <label class="field field--search"><span class="sr">Rechercher</span>{{ icon('search', 18) }}
+        <input type="search" name="q" value="{{ term }}" placeholder="Rechercher dans la boutique" maxlength="80"></label>
+      {% if not category %}
+      <label class="field"><span class="sr">Catégorie</span>
+        <select name="categorie" data-autosubmit>
+          <option value="">Toutes les catégories</option>
+          {% for c in cats %}<option value="{{ c.slug }}" {{ 'selected' if c.slug == cat_slug }}>{{ c.name }} ({{ c.n }})</option>{% endfor %}
+        </select></label>
+      {% endif %}
+      <label class="field"><span class="sr">Trier par</span>
+        <select name="tri" data-autosubmit>
+          <option value="popularite" {{ 'selected' if sort == 'popularite' }}>Popularité</option>
+          <option value="nouveautes" {{ 'selected' if sort == 'nouveautes' }}>Nouveautés</option>
+          <option value="prix-asc" {{ 'selected' if sort == 'prix-asc' }}>Prix croissant</option>
+          <option value="prix-desc" {{ 'selected' if sort == 'prix-desc' }}>Prix décroissant</option>
+        </select></label>
+    </div>
+    <details class="filters__more" {{ 'open' if pmin or pmax or only_avail }}>
+      <summary>Prix et disponibilité</summary>
+      <div class="filters__row">
+        <label class="field"><span>Prix min ({{ site.currency }})</span><input type="number" name="min" min="0" step="500" value="{{ pmin or '' }}" inputmode="numeric"></label>
+        <label class="field"><span>Prix max ({{ site.currency }})</span><input type="number" name="max" min="0" step="500" value="{{ pmax or '' }}" inputmode="numeric" {% if price_max %}placeholder="{{ price_max }}"{% endif %}></label>
+        <label class="check"><input type="checkbox" name="dispo" value="1" {{ 'checked' if only_avail }} data-autosubmit><span>En stock uniquement</span></label>
+        {% if not promo_only %}<label class="check"><input type="checkbox" name="promo" value="1" data-autosubmit><span>En promotion</span></label>{% endif %}
+        <button class="btn btn--sm" type="submit"><span>Appliquer</span></button>
+      </div>
+    </details>
+    <noscript><button class="btn btn--sm" type="submit">Filtrer</button></noscript>
+  </form>
+
+  <p class="catalog__count" aria-live="polite">{{ total }} produit{{ 's' if total > 1 }}{% if term %} pour « {{ term }} »{% endif %}
+    {% if term or cat_slug and not category or pmin or pmax or only_avail %}· <a href="{{ url_for(endpoint, **url_kwargs) }}">Réinitialiser</a>{% endif %}</p>
+
+  <div class="grid" id="product-grid" data-page="{{ page }}" data-pages="{{ pages }}">{% include '_cards.html' %}</div>
+
+  {% if pages > 1 %}
+  <nav class="pagination" aria-label="Pagination">
+    {% if page > 1 %}<a class="btn btn--ghost btn--sm" rel="prev" href="{{ page_url(page - 1) }}">Précédent</a>{% endif %}
+    <span>Page {{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn--ghost btn--sm" rel="next" href="{{ page_url(page + 1) }}">Suivant</a>{% endif %}
+  </nav>
+  <div class="load-more" hidden><button class="btn btn--ghost" type="button" id="load-more"><span>Afficher plus de produits</span></button></div>
+  {% endif %}
+</section>
+{% endblock %}
